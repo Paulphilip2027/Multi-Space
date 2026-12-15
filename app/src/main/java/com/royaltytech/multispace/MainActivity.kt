@@ -11,6 +11,8 @@ import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.GridLayout
+import android.widget.Toast
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -26,11 +28,13 @@ class MainActivity : Activity() {
     private var installedApps: List<android.content.pm.ResolveInfo> = emptyList()
     private lateinit var appList: LinearLayout
     private lateinit var emptyMessage: TextView
+    private val pinnedApps = mutableSetOf<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = background
         window.navigationBarColor = background
+        pinnedApps.addAll(getSharedPreferences("multispace", MODE_PRIVATE).getStringSet("pinned_apps", emptySet()) ?: emptySet())
         showHome()
     }
 
@@ -71,6 +75,53 @@ class MainActivity : Activity() {
         content.addView(text("YOUR MULTISPACE", 12, muted, true).apply {
             setPadding(0, dp(8), 0, dp(10))
         })
+        content.addView(text("QUICK LAUNCH", 11, green, true).apply {
+            setPadding(0, dp(8), 0, dp(10))
+        })
+        val pinnedGrid = GridLayout(this).apply {
+            columnCount = 4
+            useDefaultMargins = false
+        }
+        val pinned = loadInstalledApps().filter { pinnedApps.contains(it.activityInfo.packageName) }
+        if (pinned.isEmpty()) {
+            content.addView(text("Pin your favourite apps from the app drawer to keep them here.", 13, muted, false).apply {
+                setPadding(0, 0, 0, dp(12))
+            })
+        } else {
+            pinned.forEach { app ->
+                val tile = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    setPadding(dp(5), dp(10), dp(5), dp(10))
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener { launchApp(app.activityInfo.packageName) }
+                    setOnLongClickListener {
+                        pinnedApps.remove(app.activityInfo.packageName)
+                        savePinnedApps()
+                        Toast.makeText(this@MainActivity, "Removed from Quick Launch", Toast.LENGTH_SHORT).show()
+                        showHome()
+                        true
+                    }
+                }
+                tile.addView(ImageView(this).apply {
+                    setImageDrawable(app.loadIcon(packageManager))
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                }, LinearLayout.LayoutParams(dp(42), dp(42)))
+                tile.addView(text(app.loadLabel(packageManager).toString(), 10, Color.WHITE, true).apply {
+                    gravity = Gravity.CENTER
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    setPadding(0, dp(5), 0, 0)
+                })
+                pinnedGrid.addView(tile, GridLayout.LayoutParams().apply {
+                    width = 0
+                    height = GridLayout.LayoutParams.WRAP_CONTENT
+                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                })
+            }
+            content.addView(pinnedGrid, margin(bottom = 12))
+        }
         content.addView(actionButton("Open app drawer", "Search and launch apps installed on this phone") { showAppDrawer() })
         content.addView(actionButton("Moving wallpapers", "Browse video wallpaper collections") { showWallpapers() })
         content.addView(actionButton("Personalise home screen", "Themes, icons and widgets — coming in stages") {
@@ -134,11 +185,37 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
-    private fun loadInstalledApps() {
+    private fun savePinnedApps() {
+        getSharedPreferences("multispace", MODE_PRIVATE).edit()
+            .putStringSet("pinned_apps", pinnedApps.toSet())
+            .apply()
+    }
+
+    private fun launchApp(packageName: String) {
+        val intent = packageManager.getLaunchIntentForPackage(packageName)
+        if (intent != null) {
+            try {
+                startActivity(intent)
+            } catch (_: Exception) {
+                Toast.makeText(this, "Unable to open this app", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    override fun onBackPressed() {
+        if (::root.isInitialized) {
+            showHome()
+        } else {
+            super.onBackPressed()
+        }
+    }
+
+    private fun loadInstalledApps(): List<android.content.pm.ResolveInfo> {
         val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        installedApps = packageManager.queryIntentActivities(launcherIntent, 0)
+        return packageManager.queryIntentActivities(launcherIntent, 0)
             .filter { it.activityInfo.packageName != packageName }
             .sortedBy { it.loadLabel(packageManager).toString().lowercase() }
+            .also { installedApps = it }
     }
 
     private fun renderApps(query: String) {
@@ -176,6 +253,12 @@ class MainActivity : Activity() {
                 setPadding(dp(14), 0, 0, 0)
             }
             row.addView(label, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            row.setOnLongClickListener {
+                pinnedApps.add(app.activityInfo.packageName)
+                savePinnedApps()
+                Toast.makeText(this@MainActivity, "${app.loadLabel(packageManager)} pinned to Quick Launch", Toast.LENGTH_SHORT).show()
+                true
+            }
             appList.addView(row, margin(bottom = 8))
         }
     }
