@@ -1,6 +1,7 @@
 package com.royaltytech.multispace
 
 import android.app.Activity
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -8,9 +9,13 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.text.Editable
+import android.text.TextWatcher
 
 class MainActivity : Activity() {
     private val background = Color.rgb(7, 19, 15)
@@ -18,6 +23,9 @@ class MainActivity : Activity() {
     private val green = Color.rgb(54, 211, 153)
     private val muted = Color.rgb(160, 181, 170)
     private lateinit var root: LinearLayout
+    private var installedApps: List<android.content.pm.ResolveInfo> = emptyList()
+    private lateinit var appList: LinearLayout
+    private lateinit var emptyMessage: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,6 +71,7 @@ class MainActivity : Activity() {
         content.addView(text("YOUR MULTISPACE", 12, muted, true).apply {
             setPadding(0, dp(8), 0, dp(10))
         })
+        content.addView(actionButton("Open app drawer", "Search and launch apps installed on this phone") { showAppDrawer() })
         content.addView(actionButton("Moving wallpapers", "Browse video wallpaper collections") { showWallpapers() })
         content.addView(actionButton("Personalise home screen", "Themes, icons and widgets — coming in stages") {
             showNotice("Personalisation", "Home-screen customisation is planned for the next development stage.")
@@ -80,6 +89,95 @@ class MainActivity : Activity() {
         })
         root.addView(scroll)
         setContentView(root)
+    }
+
+    private fun showAppDrawer() {
+        root = baseScreen()
+        root.addView(actionButton("←  Back to MultiSpace") { showHome() })
+        root.addView(text("Your apps", 28, Color.WHITE, true).apply {
+            setPadding(0, dp(14), 0, dp(5))
+        })
+        root.addView(text("Find an app and tap it to open.", 13, muted, false))
+
+        val search = EditText(this).apply {
+            hint = "Search installed apps"
+            setSingleLine(true)
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            setHintTextColor(muted)
+            setPadding(dp(15), dp(12), dp(15), dp(12))
+            background = rounded(surface, 14)
+        }
+        root.addView(search, margin(top = 16, bottom = 12))
+
+        val scroll = ScrollView(this)
+        appList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        scroll.addView(appList)
+        root.addView(scroll, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+        ))
+        emptyMessage = text("No matching apps found.", 14, muted, false).apply {
+            gravity = Gravity.CENTER
+            visibility = View.GONE
+        }
+        root.addView(emptyMessage, margin(top = 12))
+
+        loadInstalledApps()
+        renderApps("")
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                renderApps(s?.toString().orEmpty())
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+        setContentView(root)
+    }
+
+    private fun loadInstalledApps() {
+        val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        installedApps = packageManager.queryIntentActivities(launcherIntent, 0)
+            .filter { it.activityInfo.packageName != packageName }
+            .sortedBy { it.loadLabel(packageManager).toString().lowercase() }
+    }
+
+    private fun renderApps(query: String) {
+        appList.removeAllViews()
+        val filtered = installedApps.filter {
+            it.loadLabel(packageManager).toString().contains(query.trim(), ignoreCase = true)
+        }
+        emptyMessage.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+
+        filtered.forEach { app ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = rounded(surface, 14)
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    val launchIntent = packageManager.getLaunchIntentForPackage(app.activityInfo.packageName)
+                    if (launchIntent != null) {
+                        try {
+                            startActivity(launchIntent)
+                        } catch (_: Exception) {
+                            showNotice("Cannot open app", "Android did not allow this app to launch.")
+                        }
+                    }
+                }
+            }
+            val icon = ImageView(this).apply {
+                setImageDrawable(app.loadIcon(packageManager))
+                scaleType = ImageView.ScaleType.FIT_CENTER
+            }
+            row.addView(icon, LinearLayout.LayoutParams(dp(42), dp(42)))
+            val label = text(app.loadLabel(packageManager).toString(), 15, Color.WHITE, true).apply {
+                setPadding(dp(14), 0, 0, 0)
+            }
+            row.addView(label, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            appList.addView(row, margin(bottom = 8))
+        }
     }
 
     private fun showWallpapers() {
