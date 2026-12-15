@@ -22,3 +22,6 @@ The current gallery is a UI foundation, not a delivered video catalogue. Real vi
 
 ## Build
 The GitHub Actions workflow builds a debug APK. A debug APK is for testing and is not the signed release package for Play Store distribution.
+
+## Build status
+The first source-code foundation has been committed. GitHub Actions is configured to attempt a debug APK build on pushes to `main`.
