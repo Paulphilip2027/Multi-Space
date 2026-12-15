@@ -29,7 +29,7 @@ class MainActivity : Activity() {
     private fun baseScreen(): LinearLayout {
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(background)
+            setBackgroundColor(this@MainActivity.background)
             setPadding(dp(20), dp(22), dp(20), dp(20))
         }
     }
