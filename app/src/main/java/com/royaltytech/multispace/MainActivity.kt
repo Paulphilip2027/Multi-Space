@@ -29,6 +29,7 @@ class MainActivity : Activity() {
     private lateinit var appList: LinearLayout
     private lateinit var emptyMessage: TextView
     private val pinnedApps = mutableSetOf<String>()
+    private var showingHome = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,6 +48,7 @@ class MainActivity : Activity() {
     }
 
     private fun showHome() {
+        showingHome = true
         root = baseScreen()
         val scroll = ScrollView(this)
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -143,6 +145,7 @@ class MainActivity : Activity() {
     }
 
     private fun showAppDrawer() {
+        showingHome = false
         root = baseScreen()
         root.addView(actionButton("←  Back to MultiSpace") { showHome() })
         root.addView(text("Your apps", 28, Color.WHITE, true).apply {
@@ -203,11 +206,7 @@ class MainActivity : Activity() {
     }
 
     override fun onBackPressed() {
-        if (::root.isInitialized) {
-            showHome()
-        } else {
-            super.onBackPressed()
-        }
+        if (!showingHome) showHome() else super.onBackPressed()
     }
 
     private fun loadInstalledApps(): List<android.content.pm.ResolveInfo> {
@@ -264,6 +263,7 @@ class MainActivity : Activity() {
     }
 
     private fun showWallpapers() {
+        showingHome = false
         root = baseScreen()
         val scroll = ScrollView(this)
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -296,6 +296,7 @@ class MainActivity : Activity() {
     }
 
     private fun showNotice(title: String, message: String) {
+        showingHome = false
         root = baseScreen()
         root.addView(text(title, 26, Color.WHITE, true))
         root.addView(text(message, 15, muted, false).apply {
