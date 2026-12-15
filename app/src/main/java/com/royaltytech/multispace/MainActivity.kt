@@ -30,6 +30,8 @@ class MainActivity : Activity() {
     private lateinit var emptyMessage: TextView
     private val pinnedApps = mutableSetOf<String>()
     private var showingHome = true
+    private var firstAppPackage: String? = null
+    private var secondAppPackage: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -124,6 +126,7 @@ class MainActivity : Activity() {
             }
             content.addView(pinnedGrid, margin(bottom = 12))
         }
+        content.addView(actionButton("Multi-window", "Choose two apps and set up Android split-screen") { showMultiWindow() })
         content.addView(actionButton("Open app drawer", "Search and launch apps installed on this phone") { showAppDrawer() })
         content.addView(actionButton("Moving wallpapers", "Browse video wallpaper collections") { showWallpapers() })
         content.addView(actionButton("Personalise home screen", "Themes, icons and widgets — coming in stages") {
@@ -141,6 +144,119 @@ class MainActivity : Activity() {
             setPadding(0, dp(26), 0, dp(8))
         })
         root.addView(scroll)
+        setContentView(root)
+    }
+
+    private fun showMultiWindow() {
+        showingHome = false
+        root = baseScreen()
+        root.addView(actionButton("←  Back to MultiSpace") { showHome() })
+        root.addView(text("Two apps. One screen.", 27, Color.WHITE, true).apply {
+            setPadding(0, dp(18), 0, dp(8))
+        })
+        root.addView(text("Choose the two apps you want to use together.", 14, muted, false))
+        val firstName = selectedAppName(firstAppPackage) ?: "Choose first app"
+        val secondName = selectedAppName(secondAppPackage) ?: "Choose second app"
+        root.addView(actionButton("APP 1  ·  $firstName", "Tap to select the first app") { showAppPicker(1) })
+        root.addView(actionButton("APP 2  ·  $secondName", "Tap to select the second app") { showAppPicker(2) })
+        val ready = firstAppPackage != null && secondAppPackage != null &&
+            firstAppPackage != secondAppPackage
+        root.addView(actionButton(
+            if (ready) "Continue to split-screen setup" else "Select two different apps first",
+            "Android controls the actual split-screen windows"
+        ) {
+            if (firstAppPackage == null || secondAppPackage == null) {
+                Toast.makeText(this, "Please choose both apps", Toast.LENGTH_SHORT).show()
+            } else if (firstAppPackage == secondAppPackage) {
+                Toast.makeText(this, "Choose two different apps", Toast.LENGTH_SHORT).show()
+            } else {
+                showSplitScreenInstructions()
+            }
+        })
+        root.addView(text(
+            "Important: MultiSpace can prepare and launch your chosen apps, but Android itself decides whether split-screen is available. Some phone software may not offer it.",
+            12, muted, false
+        ).apply { setPadding(0, dp(18), 0, 0) })
+        setContentView(root)
+    }
+
+    private fun selectedAppName(packageName: String?): String? {
+        if (packageName == null) return null
+        return try {
+            val app = packageManager.getApplicationInfo(packageName, 0)
+            packageManager.getApplicationLabel(app).toString()
+        } catch (_: Exception) { null }
+    }
+
+    private fun showAppPicker(slot: Int) {
+        showingHome = false
+        root = baseScreen()
+        root.addView(actionButton("←  Back to two-app setup") { showMultiWindow() })
+        root.addView(text(if (slot == 1) "Choose first app" else "Choose second app", 25, Color.WHITE, true)
+            .apply { setPadding(0, dp(16), 0, dp(8)) })
+        val search = EditText(this).apply {
+            hint = "Search installed apps"
+            setSingleLine(true)
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            setHintTextColor(muted)
+            setPadding(dp(15), dp(12), dp(15), dp(12))
+            background = rounded(surface, 14)
+        }
+        root.addView(search, margin(top = 12, bottom = 12))
+        val scroll = ScrollView(this)
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        scroll.addView(list)
+        root.addView(scroll, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+        ))
+        val apps = loadInstalledApps()
+        fun render(filter: String) {
+            list.removeAllViews()
+            apps.filter { it.loadLabel(packageManager).toString().contains(filter.trim(), true) }
+                .forEach { app ->
+                    val item = actionButton(app.loadLabel(packageManager).toString()) {
+                        if (slot == 1) firstAppPackage = app.activityInfo.packageName
+                        else secondAppPackage = app.activityInfo.packageName
+                        showMultiWindow()
+                    }
+                    list.addView(item)
+                }
+        }
+        render("")
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                render(s?.toString().orEmpty())
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+        setContentView(root)
+    }
+
+    private fun showSplitScreenInstructions() {
+        showingHome = false
+        root = baseScreen()
+        root.addView(text("Ready to open both apps", 25, Color.WHITE, true))
+        root.addView(text(
+            "1. MultiSpace will open ${selectedAppName(firstAppPackage) ?: "your first app"}.\\n" +
+            "2. Open Android's Recent Apps screen.\\n" +
+            "3. Use the first app's icon or menu and choose Split screen, if your phone shows that option.\\n" +
+            "4. Select ${selectedAppName(secondAppPackage) ?: "your second app"} as the other app.",
+            15, muted, false
+        ).apply { setPadding(0, dp(14), 0, dp(18)) })
+        root.addView(text(
+            "This uses Android's built-in split-screen feature. MultiSpace cannot bypass phone restrictions or force unsupported apps into split-screen.",
+            12, muted, false
+        ).apply { setPadding(0, 0, 0, dp(12)) })
+        root.addView(actionButton("Open first app: ${selectedAppName(firstAppPackage) ?: "App 1"}") {
+            val intent = firstAppPackage?.let { packageManager.getLaunchIntentForPackage(it) }
+            if (intent != null) {
+                try { startActivity(intent) }
+                catch (_: Exception) { Toast.makeText(this, "Android could not open the selected app", Toast.LENGTH_LONG).show() }
+            }
+        })
+        root.addView(actionButton("Back to app selection") { showMultiWindow() })
         setContentView(root)
     }
 
