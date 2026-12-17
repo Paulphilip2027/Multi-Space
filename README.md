@@ -1,27 +1,35 @@
-# MultiSpace
+# Smart Keyboard – 2026 Edition
 
-A native Android launcher by Royalty Tech Limited.
+A native Android Input Method Editor (IME) by **Royalty Tech Limited**.
 
-## Current foundation
-- Kotlin Android application.
-- Minimum Android version: Android 9 (API 28).
-- Launcher entry point and a first home screen.
-- Initial Living Wallpapers gallery categories.
-- No paid AI API or cloud backend is required for this foundation.
+## Platform
+- Minimum Android: 5.0 (API 21)
+- Build target: Android API 35
+- Package: `com.royaltytech.smartkeyboard`
+- Version: 2026.1
 
-## Planned development stages
-1. Launcher foundation and navigation.
-2. Video live-wallpaper engine and local wallpaper preview/apply flow.
-3. Home-screen personalisation, app drawer, folders and widgets.
-4. Camera experience using device camera capabilities.
-5. SmartBoost and BoomSound where supported by Android/device hardware.
-6. Secure subscription verification and Paystack payment integration.
+## First working foundation
+- Android system keyboard service registration.
+- Onboarding screen with explicit Android enable/select keyboard steps.
+- Basic offline QWERTY typing, shift, delete, space and enter.
+- Offline currency/symbol panel including Nigerian Naira (₦), US dollar ($), euro (€), pound (£), yen (¥), rupee (₹), cedi (₵), won (₩), ruble (₽), lira (₺), dong (₫), peso (₱), baht (฿), shekel (₪), hryvnia (₴), colón (₡), guaraní (₲), kip (₭), tögrög (₮), manat (₼), and common punctuation.
+- Basic emoji shortcut.
+- Local setup and settings screens.
+- No network permission and no keystroke collection/transmission.
 
-## Important limitations
-The current gallery is a UI foundation, not a delivered video catalogue. Real video assets must be supplied or licensed, and live wallpaper support on the lock screen depends on the phone manufacturer. Camera quality, optical zoom and audio capabilities remain limited by the device hardware.
+## Planned stages (not yet implemented)
+- Personal photo backgrounds and multiple polished themes.
+- Full emoji and sticker library, GIF search/download.
+- Clipboard manager with Android version and privacy restrictions respected.
+- Voice typing through available device speech services.
+- Decorative font/Unicode styles and personal dictionary.
+- Laugh audio playback and user-initiated audio sharing.
+- More advanced predictive typing and swipe typing.
+
+## Important compatibility notes
+The app cannot silently become the default keyboard. Users must enable and select it in Android settings. Some secure/password fields and some apps restrict input method features. Android APKs do not install on iPhone; iOS support would require a separate iOS keyboard app.
+
+Basic typing and bundled symbols work offline. Online GIF search and online speech services, if added, will require connectivity. The current code is an initial functional foundation and must pass the automated build and device testing before being called release-ready.
 
 ## Build
-The GitHub Actions workflow builds a debug APK. A debug APK is for testing and is not the signed release package for Play Store distribution.
-
-## Build status
-The first source-code foundation has been committed. GitHub Actions is configured to attempt a debug APK build on pushes to `main`.
+GitHub Actions builds a debug APK on pushes to `main`. Debug APKs are for testing, not Play Store release signing.
