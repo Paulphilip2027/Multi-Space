@@ -17,6 +17,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <provider
+            android:name=".BadgeContentProvider"
+            android:authorities="${applicationId}.badges"
+            android:exported="false"
+            android:grantUriPermissions="true" />
         <service
             android:name=".SmartKeyboardService"
             android:label="@string/app_name"
