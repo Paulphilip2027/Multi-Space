@@ -10,20 +10,29 @@ import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.view.ViewGroup
+import java.util.ArrayDeque
 
 class SmartKeyboardService : InputMethodService() {
     private var symbols = false
     private var caps = true
     private var root: LinearLayout? = null
 
-    override fun onCreateInputView(): View {
-        return buildKeyboard()
-    }
+    // Only keep text the user explicitly deleted through this keyboard.
+    // It is held in memory for this keyboard session and is never uploaded.
+    private val undoStack = ArrayDeque<String>()
+
+    override fun onCreateInputView(): View = buildKeyboard()
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        // Do not carry deleted text from one input field/app into another.
+        undoStack.clear()
         root?.let { refreshKeyboard(it) }
+    }
+
+    override fun onFinishInput() {
+        undoStack.clear()
+        super.onFinishInput()
     }
 
     private fun buildKeyboard(): View {
@@ -39,8 +48,13 @@ class SmartKeyboardService : InputMethodService() {
 
     private fun refreshKeyboard(panel: LinearLayout) {
         panel.removeAllViews()
-        val toolbar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        val toolbar = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            orientation = LinearLayout.HORIZONTAL
+        }
         toolbar.addView(tool("☺") { insert("😊") })
+        toolbar.addView(tool("↶ Undo") { undoDelete() })
+        toolbar.addView(tool("Del →") { deleteForward() })
         toolbar.addView(tool("₦  $  €") { symbols = !symbols; refreshKeyboard(panel) })
         toolbar.addView(tool("⚙") {
             try {
@@ -50,28 +64,41 @@ class SmartKeyboardService : InputMethodService() {
             } catch (_: Exception) {}
         })
         panel.addView(toolbar)
+
         if (symbols) {
             addRow(panel, listOf("₦","$","€","£","¥","₹","₵","₩","₽","₺"))
             addRow(panel, listOf("₫","₱","฿","₪","₴","₡","₲","₭","₮","₼"))
             addRow(panel, listOf("+","-","×","÷","=","%","#","@","&","*"))
             addRow(panel, listOf("!","?","(",")","[","]","{","}",":",";"))
-            addActionRow(panel, listOf("ABC" to { symbols = false; refreshKeyboard(panel) },
-                "⌫" to { currentInputConnection?.deleteSurroundingText(1, 0) },
+            addActionRow(panel, listOf(
+                "ABC" to { symbols = false; refreshKeyboard(panel) },
+                "⌫" to { deleteBackward() },
+                "Del" to { deleteForward() },
                 "Space" to { insert(" ") },
-                "↵" to { sendEnter() }))
+                "↵" to { sendEnter() }
+            ))
         } else {
             addRow(panel, listOf("q","w","e","r","t","y","u","i","o","p").map { if (caps) it.uppercase() else it })
             addRow(panel, listOf("a","s","d","f","g","h","j","k","l").map { if (caps) it.uppercase() else it })
             addActionRow(panel, listOf("⇧" to { caps = !caps; refreshKeyboard(panel) }) +
-                listOf("z","x","c","v","b","n","m").map { letter -> letter to { insert(if (caps) letter.uppercase() else letter) } } +
-                listOf("⌫" to { currentInputConnection?.deleteSurroundingText(1, 0) }))
-            addActionRow(panel, listOf("?123" to { symbols = true; refreshKeyboard(panel) },
-                ", " to { insert(",") },
+                listOf("z","x","c","v","b","n","m").map { letter ->
+                    letter to { insert(if (caps) letter.uppercase() else letter) }
+                } +
+                listOf("⌫" to { deleteBackward() }, "Del" to { deleteForward() }))
+            addActionRow(panel, listOf(
+                "?123" to { symbols = true; refreshKeyboard(panel) },
+                "," to { insert(",") },
                 "☺" to { insert("😊") },
                 "English" to { insert(" ") },
                 "." to { insert(".") },
-                "↵" to { sendEnter() }))
+                "↵" to { sendEnter() }
+            ))
         }
+        val undoHint = tool(if (undoStack.isEmpty()) "Undo history is empty" else "Undo available · Clear") {
+            undoStack.clear()
+            root?.let { refreshKeyboard(it) }
+        }
+        panel.addView(undoHint)
     }
 
     private fun addRow(panel: LinearLayout, keys: List<String>) {
@@ -90,9 +117,9 @@ class SmartKeyboardService : InputMethodService() {
     private fun addActionRow(panel: LinearLayout, keys: List<Pair<String, () -> Unit>>) {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         keys.forEach { pair ->
-            row.addView(key(pair.first, pair.second), LinearLayout.LayoutParams(0, dp(46), if (pair.first == "Space" || pair.first == "English") 2f else 1f).apply {
-                setMargins(dp(2), dp(3), dp(2), dp(3))
-            })
+            row.addView(key(pair.first, pair.second), LinearLayout.LayoutParams(
+                0, dp(46), if (pair.first == "Space" || pair.first == "English") 2f else 1f
+            ).apply { setMargins(dp(2), dp(3), dp(2), dp(3)) })
         }
         panel.addView(row)
     }
@@ -104,7 +131,8 @@ class SmartKeyboardService : InputMethodService() {
         typeface = Typeface.DEFAULT
         setTextColor(Color.WHITE)
         background = GradientDrawable().apply {
-            setColor(if (label == "↵" || label == "?123" || label == "⇧") Color.rgb(45, 105, 190) else Color.rgb(44, 57, 75))
+            setColor(if (label == "↵" || label == "?123" || label == "⇧" || label == "Del")
+                Color.rgb(45, 105, 190) else Color.rgb(44, 57, 75))
             cornerRadius = dp(7).toFloat()
         }
         setPadding(0, 0, 0, 0)
@@ -113,15 +141,46 @@ class SmartKeyboardService : InputMethodService() {
 
     private fun tool(label: String, action: () -> Unit): TextView = TextView(this).apply {
         text = label
-        textSize = 15f
+        textSize = 12f
         gravity = Gravity.CENTER
         setTextColor(Color.rgb(210, 225, 245))
-        setPadding(dp(10), dp(7), dp(10), dp(7))
+        setPadding(dp(7), dp(7), dp(7), dp(7))
         setOnClickListener { action() }
     }
 
     private fun insert(value: String) {
         currentInputConnection?.commitText(value, 1)
+    }
+
+    private fun deleteBackward() {
+        val ic = currentInputConnection ?: return
+        val before = ic.getTextBeforeCursor(2, 0)?.toString().orEmpty()
+        if (before.isEmpty()) return
+        // Delete one Unicode code point (including a surrogate pair when needed).
+        val count = Character.charCount(before.codePointBefore(before.length))
+        val removed = before.takeLast(count)
+        if (ic.deleteSurroundingText(count, 0)) {
+            undoStack.addLast(removed)
+        }
+    }
+
+    private fun deleteForward() {
+        val ic = currentInputConnection ?: return
+        val after = ic.getTextAfterCursor(2, 0)?.toString().orEmpty()
+        if (after.isEmpty()) return
+        val count = Character.charCount(after.codePointAt(0))
+        val removed = after.take(count)
+        if (ic.deleteSurroundingText(0, count)) {
+            undoStack.addLast(removed)
+        }
+    }
+
+    private fun undoDelete() {
+        val ic = currentInputConnection ?: return
+        if (undoStack.isEmpty()) return
+        val deleted = undoStack.removeLast()
+        ic.commitText(deleted, 1)
+        root?.let { refreshKeyboard(it) }
     }
 
     private fun sendEnter() {
