@@ -8,6 +8,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import java.util.ArrayDeque
@@ -139,36 +140,43 @@ class SmartKeyboardService : InputMethodService() {
         panel.addView(row)
     }
 
-    // Compact, softly shaded blue verification-style badge preview.
-    // The inserted text is a Unicode symbol pair, so its final appearance depends on the receiving app/font.
-    private fun badgeChoice(baseBlue: Int, action: () -> Unit): TextView = TextView(this).apply {
-        text = "✓"
-        textSize = 15f
-        typeface = Typeface.DEFAULT_BOLD
-        gravity = Gravity.CENTER
-        setTextColor(Color.WHITE)
-        background = GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            intArrayOf(
-                Color.rgb(
-                    (Color.red(baseBlue) + 24).coerceAtMost(255),
-                    (Color.green(baseBlue) + 24).coerceAtMost(255),
-                    (Color.blue(baseBlue) + 24).coerceAtMost(255)
-                ),
-                baseBlue,
-                Color.rgb(
-                    (Color.red(baseBlue) - 18).coerceAtLeast(0),
-                    (Color.green(baseBlue) - 18).coerceAtLeast(0),
-                    (Color.blue(baseBlue) - 18).coerceAtLeast(0)
+    // Keep the badge itself compact and circular, centered in its picker cell.
+    // The inserted Unicode symbol may render differently across receiving apps/fonts.
+    private fun badgeChoice(baseBlue: Int, action: () -> Unit): FrameLayout {
+        val badge = TextView(this).apply {
+            text = "✓"
+            textSize = 15f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(
+                    Color.rgb(
+                        (Color.red(baseBlue) + 24).coerceAtMost(255),
+                        (Color.green(baseBlue) + 24).coerceAtMost(255),
+                        (Color.blue(baseBlue) + 24).coerceAtMost(255)
+                    ),
+                    baseBlue,
+                    Color.rgb(
+                        (Color.red(baseBlue) - 18).coerceAtLeast(0),
+                        (Color.green(baseBlue) - 18).coerceAtLeast(0),
+                        (Color.blue(baseBlue) - 18).coerceAtLeast(0)
+                    )
                 )
-            )
-        ).apply {
-            shape = GradientDrawable.OVAL
-            setStroke(dp(1), Color.argb(150, 205, 230, 255))
+            ).apply {
+                shape = GradientDrawable.OVAL
+                setStroke(dp(1), Color.argb(150, 205, 230, 255))
+            }
+            elevation = dp(2).toFloat()
+            contentDescription = "Blue decorative check badge"
         }
-        elevation = dp(2).toFloat()
-        setOnClickListener { action() }
-        contentDescription = "Blue decorative check badge"
+        return FrameLayout(this).apply {
+            addView(badge, FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
+            setOnClickListener { action() }
+            isClickable = true
+            isFocusable = true
+        }
     }
 
     private fun key(label: String, action: () -> Unit): Button = Button(this).apply {
