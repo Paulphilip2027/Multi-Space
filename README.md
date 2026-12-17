@@ -1,4 +1,4 @@
-# Smart Keyboard – 2026 Edition
+# Smart Keyboard – 2027 Edition
 
 A native Android Input Method Editor (IME) by **Royalty Tech Limited**.
 
@@ -6,7 +6,7 @@ A native Android Input Method Editor (IME) by **Royalty Tech Limited**.
 - Minimum Android: 5.0 (API 21)
 - Build target: Android API 35
 - Package: `com.royaltytech.smartkeyboard`
-- Version: 2026.1
+- Version: 2027.1
 
 ## First working foundation
 - Android system keyboard service registration.
