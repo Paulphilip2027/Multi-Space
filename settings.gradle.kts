@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "MultiSpace"
+rootProject.name = "SmartKeyboard"
 include(":app")
