@@ -9,6 +9,12 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.content.ClipDescription
 import android.view.inputmethod.InputConnection
+import android.speech.SpeechRecognizer
+import android.speech.RecognizerIntent
+import android.speech.RecognitionListener
+import android.Manifest
+import android.content.pm.PackageManager
+import android.widget.Toast
 import android.view.inputmethod.InputContentInfo
 import java.io.File
 import java.io.FileOutputStream
@@ -38,6 +44,7 @@ class SmartKeyboardService : InputMethodService() {
     private var root: LinearLayout? = null
     private var suggestionsRow: LinearLayout? = null
     private var spellSession: SpellCheckerSession? = null
+    private var speechRecognizer: SpeechRecognizer? = null
     private var activeWord: String = ""
     private val spellListener = object : SpellCheckerSession.SpellCheckerSessionListener {
         override fun onGetSuggestions(results: Array<out SuggestionsInfo>?) {
@@ -64,6 +71,8 @@ class SmartKeyboardService : InputMethodService() {
     override fun onDestroy() {
         spellSession?.close()
         spellSession = null
+        speechRecognizer?.destroy()
+        speechRecognizer = null
         super.onDestroy()
     }
 
@@ -103,6 +112,7 @@ class SmartKeyboardService : InputMethodService() {
         toolbar.addView(tool("Del →") { deleteForward() })
         toolbar.addView(tool("₦  $  €") { symbols = !symbols; badges = false; refreshKeyboard(panel) })
         toolbar.addView(tool("✓ Badge") { badges = !badges; symbols = false; refreshKeyboard(panel) })
+        toolbar.addView(tool("🎙 Voice") { startVoiceTyping() })
         toolbar.addView(tool("⚙") {
             try {
                 val i = android.content.Intent(this, PreferencesActivity::class.java)
@@ -406,6 +416,48 @@ class SmartKeyboardService : InputMethodService() {
         val deleted = undoStack.removeLast()
         ic.commitText(deleted, 1)
         root?.let { refreshKeyboard(it) }
+    }
+
+    private fun startVoiceTyping() {
+        if (android.os.Build.VERSION.SDK_INT >= 23 &&
+            checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            Toast.makeText(this, "Open Smart Keyboard and tap Enable voice typing first.", Toast.LENGTH_LONG).show()
+            return
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            Toast.makeText(this, "No speech recognition service is available on this device.", Toast.LENGTH_LONG).show()
+            return
+        }
+        try {
+            speechRecognizer?.destroy()
+            speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this).apply {
+                setRecognitionListener(object : RecognitionListener {
+                    override fun onReadyForSpeech(params: android.os.Bundle?) {
+                        Toast.makeText(this@SmartKeyboardService, "Listening…", Toast.LENGTH_SHORT).show()
+                    }
+                    override fun onResults(results: android.os.Bundle?) {
+                        val spoken = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+                        if (spoken.isNotBlank()) currentInputConnection?.commitText("$spoken ", 1)
+                    }
+                    override fun onError(error: Int) {
+                        Toast.makeText(this@SmartKeyboardService, "Voice typing stopped. Please try again.", Toast.LENGTH_SHORT).show()
+                    }
+                    override fun onBeginningOfSpeech() {}
+                    override fun onRmsChanged(rmsdB: Float) {}
+                    override fun onBufferReceived(buffer: ByteArray?) {}
+                    override fun onEndOfSpeech() {}
+                    override fun onPartialResults(partialResults: android.os.Bundle?) {}
+                    override fun onEvent(eventType: Int, params: android.os.Bundle?) {}
+                })
+            }
+            val intent = android.content.Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+            }
+            speechRecognizer?.startListening(intent)
+        } catch (_: Exception) {
+            Toast.makeText(this, "Could not start voice typing on this device.", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun sendEnter() {
