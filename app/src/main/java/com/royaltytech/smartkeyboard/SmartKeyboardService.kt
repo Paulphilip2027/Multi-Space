@@ -274,7 +274,7 @@ class SmartKeyboardService : InputMethodService() {
     private fun createBadgeFile(style:Int):File {
         val dir=File(cacheDir,"badges").apply{mkdirs()};val file=File(dir,"badge_$style.png")
         val bitmap=Bitmap.createBitmap(72,72,Bitmap.Config.ARGB_8888)
-        drawBadge(Canvas(bitmap),72f,72f,style)
+        drawBadge(Canvas(bitmap),72f,72f,when(style){3->1;6->2;else->0})
         FileOutputStream(file).use{bitmap.compress(Bitmap.CompressFormat.PNG,100,it)}
         bitmap.recycle();return file
     }
