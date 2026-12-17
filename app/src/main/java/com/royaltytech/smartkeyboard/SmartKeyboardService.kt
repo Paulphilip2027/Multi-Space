@@ -5,6 +5,8 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.textservice.SpellCheckerSession
@@ -30,7 +32,7 @@ class SmartKeyboardService : InputMethodService() {
         override fun onGetSuggestions(results: Array<out SuggestionsInfo>?, sequence: Int) {
             val words = results?.flatMap { info -> (0 until info.suggestionsCount).mapNotNull { i -> info.getSuggestionAt(i) } }?.distinct()?.take(3).orEmpty()
             activeSuggestions = words
-            runOnUiThread { renderSuggestions(words) }
+            Handler(Looper.getMainLooper()).post { renderSuggestions(words) }
         }
         override fun onGetSentenceSuggestions(results: Array<out android.view.textservice.SentenceSuggestionsInfo>?) {}
     }
