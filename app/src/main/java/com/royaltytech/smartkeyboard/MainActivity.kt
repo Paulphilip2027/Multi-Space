@@ -4,6 +4,9 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.view.Gravity
 import android.view.inputmethod.InputMethodManager
 import android.content.Context
@@ -67,6 +70,11 @@ class MainActivity : Activity() {
         root.addView(action("2. Choose Smart Keyboard") {
             val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
             imm.showInputMethodPicker()
+        })
+        root.addView(action("Enable voice typing") {
+            if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 701)
+            }
         })
         root.addView(action("Keyboard settings") {
             startActivity(Intent(this, PreferencesActivity::class.java))
