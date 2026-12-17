@@ -14,6 +14,7 @@ import java.util.ArrayDeque
 
 class SmartKeyboardService : InputMethodService() {
     private var symbols = false
+    private var badges = false
     private var caps = true
     private var root: LinearLayout? = null
 
@@ -55,7 +56,8 @@ class SmartKeyboardService : InputMethodService() {
         toolbar.addView(tool("☺") { insert("😊") })
         toolbar.addView(tool("↶ Undo") { undoDelete() })
         toolbar.addView(tool("Del →") { deleteForward() })
-        toolbar.addView(tool("₦  $  €") { symbols = !symbols; refreshKeyboard(panel) })
+        toolbar.addView(tool("₦  $  €") { symbols = !symbols; badges = false; refreshKeyboard(panel) })
+        toolbar.addView(tool("✓ Badge") { badges = !badges; symbols = false; refreshKeyboard(panel) })
         toolbar.addView(tool("⚙") {
             try {
                 val i = android.content.Intent(this, PreferencesActivity::class.java)
@@ -65,7 +67,20 @@ class SmartKeyboardService : InputMethodService() {
         })
         panel.addView(toolbar)
 
-        if (symbols) {
+        if (badges) {
+            val badgeRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+            }
+            badgeRow.addView(key("🔵✓") { insert("🔵✓"); badges = false; refreshKeyboard(panel) },
+                LinearLayout.LayoutParams(0, dp(54), 1f).apply { setMargins(dp(3), dp(5), dp(3), dp(5)) })
+            badgeRow.addView(key("☑️") { insert("☑️"); badges = false; refreshKeyboard(panel) },
+                LinearLayout.LayoutParams(0, dp(54), 1f).apply { setMargins(dp(3), dp(5), dp(3), dp(5)) })
+            badgeRow.addView(key("🔷✓") { insert("🔷✓"); badges = false; refreshKeyboard(panel) },
+                LinearLayout.LayoutParams(0, dp(54), 1f).apply { setMargins(dp(3), dp(5), dp(3), dp(5)) })
+            panel.addView(badgeRow)
+            panel.addView(tool("Tap a badge to insert it. These are decorative symbols, not account verification." ) {})
+        } else if (symbols) {
             addRow(panel, listOf("₦","$","€","£","¥","₹","₵","₩","₽","₺"))
             addRow(panel, listOf("₫","₱","฿","₪","₴","₡","₲","₭","₮","₼"))
             addRow(panel, listOf("+","-","×","÷","=","%","#","@","&","*"))
@@ -107,7 +122,7 @@ class SmartKeyboardService : InputMethodService() {
             gravity = Gravity.CENTER
         }
         keys.forEach { label ->
-            row.addView(key(label) { insert(label) }, LinearLayout.LayoutParams(0, dp(45), 1f).apply {
+            row.addView(key(label) { insert(label) }, LinearLayout.LayoutParams(0, dp(50), 1f).apply {
                 setMargins(dp(2), dp(3), dp(2), dp(3))
             })
         }
@@ -118,7 +133,7 @@ class SmartKeyboardService : InputMethodService() {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         keys.forEach { pair ->
             row.addView(key(pair.first, pair.second), LinearLayout.LayoutParams(
-                0, dp(46), if (pair.first == "Space" || pair.first == "English") 2f else 1f
+                0, dp(50), if (pair.first == "Space" || pair.first == "English") 2f else 1f
             ).apply { setMargins(dp(2), dp(3), dp(2), dp(3)) })
         }
         panel.addView(row)
@@ -127,7 +142,7 @@ class SmartKeyboardService : InputMethodService() {
     private fun key(label: String, action: () -> Unit): Button = Button(this).apply {
         text = label
         isAllCaps = false
-        textSize = if (label.length > 2) 12f else 18f
+        textSize = if (label.length > 2) 14f else 20f
         typeface = Typeface.DEFAULT
         setTextColor(Color.WHITE)
         background = GradientDrawable().apply {
@@ -141,7 +156,7 @@ class SmartKeyboardService : InputMethodService() {
 
     private fun tool(label: String, action: () -> Unit): TextView = TextView(this).apply {
         text = label
-        textSize = 12f
+        textSize = 13f
         gravity = Gravity.CENTER
         setTextColor(Color.rgb(210, 225, 245))
         setPadding(dp(7), dp(7), dp(7), dp(7))
