@@ -273,7 +273,7 @@ class SmartKeyboardService : InputMethodService() {
         if(android.os.Build.VERSION.SDK_INT<25){shareBadgeImage(style);return}
         try{
             val file=createBadgeFile(style)
-            val uri=Uri.parse("content://$packageName.badges/badge/\${file.name}")
+            val uri=Uri.parse("content://$packageName.badges/badge/${file.name}")
             val info=InputContentInfo(uri,ClipDescription("Decorative badge",arrayOf("image/png")),null)
             val ok=currentInputConnection?.commitContent(info,InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,null)==true
             if(!ok)shareBadgeImage(style)
@@ -283,7 +283,7 @@ class SmartKeyboardService : InputMethodService() {
     private fun shareBadgeImage(style:Int) {
         try{
             val file=createBadgeFile(style)
-            val uri=Uri.parse("content://$packageName.badges/badge/\${file.name}")
+            val uri=Uri.parse("content://$packageName.badges/badge/${file.name}")
             val send=android.content.Intent(android.content.Intent.ACTION_SEND).apply{type="image/png";putExtra(android.content.Intent.EXTRA_STREAM,uri);addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK)}
             startActivity(android.content.Intent.createChooser(send,"Share badge").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
         }catch(_:Exception){}
