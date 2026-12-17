@@ -125,9 +125,20 @@ class SmartKeyboardService : InputMethodService() {
         panel.addView(suggestionsRow)
 
         if (badges) {
-            val names = listOf("Classic", "Scallop", "Shield", "Star", "Hexagon", "Double ring", "Rosette", "Premium")
+            // Named platform catalogue with brand-colour labels.
+            // The artwork is a visual reference, not an official asset or proof of verification.
+            val platforms = listOf(
+                BadgePlatform("Facebook", Color.rgb(24, 119, 242), 0),
+                BadgePlatform("Instagram", Color.rgb(193, 53, 132), 0),
+                BadgePlatform("TikTok", Color.rgb(0, 0, 0), 0),
+                BadgePlatform("YouTube", Color.rgb(255, 0, 0), 1),
+                BadgePlatform("WhatsApp", Color.rgb(37, 211, 102), 0),
+                BadgePlatform("X", Color.rgb(0, 0, 0), 0),
+                BadgePlatform("Snap Star", Color.rgb(255, 252, 0), 2),
+                BadgePlatform("Spotify", Color.rgb(30, 215, 96), 0)
+            )
             val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-            names.indices.chunked(4).forEach { indices ->
+            platforms.indices.chunked(4).forEach { indices ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
                 indices.forEach { index ->
                     val cell = LinearLayout(this).apply {
@@ -136,8 +147,13 @@ class SmartKeyboardService : InputMethodService() {
                         setBackgroundColor(if (selectedBadge == index) Color.rgb(40, 76, 112) else Color.TRANSPARENT)
                         setOnClickListener { selectedBadge = index; refreshKeyboard(panel) }
                     }
-                    cell.addView(BadgePreview(this@SmartKeyboardService, index), LinearLayout.LayoutParams(dp(42), dp(42)))
-                    cell.addView(TextView(this@SmartKeyboardService).apply { text = names[index]; textSize = 10f; gravity = Gravity.CENTER; setTextColor(Color.WHITE) })
+                    cell.addView(BadgePreview(this@SmartKeyboardService, platforms[index].badgeStyle), LinearLayout.LayoutParams(dp(42), dp(42)))
+                    cell.addView(TextView(this@SmartKeyboardService).apply {
+                        text = platforms[index].name
+                        textSize = 10f
+                        gravity = Gravity.CENTER
+                        setTextColor(platforms[index].accent)
+                    })
                     row.addView(cell, LinearLayout.LayoutParams(0, dp(66), 1f))
                 }
                 grid.addView(row)
@@ -148,7 +164,7 @@ class SmartKeyboardService : InputMethodService() {
             actions.addView(tool("Share image") { shareBadgeImage(selectedBadge) }, LinearLayout.LayoutParams(0, dp(42), 1f))
             actions.addView(tool("ABC") { badges = false; refreshKeyboard(panel) }, LinearLayout.LayoutParams(0, dp(42), 1f))
             panel.addView(actions)
-            panel.addView(tool("Original decorative stickers • not official account verification") {})
+            panel.addView(tool("Badge previews are visual references, not proof of verification") {})
         } else if (symbols) {
             addRow(panel, listOf("₦","$","€","£","¥","₹","₵","₩","₽","₺"))
             addRow(panel, listOf("₫","₱","฿","₪","₴","₡","₲","₭","₮","₼"))
@@ -248,27 +264,51 @@ class SmartKeyboardService : InputMethodService() {
     }
 
 
+    private data class BadgePlatform(val name: String, val accent: Int, val badgeStyle: Int)
+
     private inner class BadgePreview(context: android.content.Context, private val style: Int) : View(context) {
         override fun onDraw(canvas: Canvas) { super.onDraw(canvas); drawBadge(canvas, width.toFloat(), height.toFloat(), style) }
     }
 
+    // Compact transparent verification marks: no surrounding panel, frame or glow.
+    // Styles: 0 = blue check, 1 = neutral check, 2 = Snap Star.
     private fun drawBadge(canvas: Canvas, width: Float, height: Float, style: Int) {
-        val cx=width/2f; val cy=height/2f; val size=minOf(width,height)*.82f
-        val blue=when(style){2->Color.rgb(35,105,205);3->Color.rgb(20,130,235);6->Color.rgb(0,145,210);7->Color.rgb(112,78,210);else->Color.rgb(24,133,230)}
-        val fill=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=blue;this.style=Paint.Style.FILL}
-        val path=Path()
-        when(style){
-            0->canvas.drawCircle(cx,cy,size*.43f,fill)
-            1,6->{val n=if(style==1)24 else 16;for(i in 0 until n){val r=if(i%2==0)size*.48f else size*.40f;val ang=-Math.PI/2+i*2*Math.PI/n;val x=cx+(kotlin.math.cos(ang)*r).toFloat();val y=cy+(kotlin.math.sin(ang)*r).toFloat();if(i==0)path.moveTo(x,y)else path.lineTo(x,y)};path.close();canvas.drawPath(path,fill)}
-            2->{path.moveTo(cx,cy-size*.48f);path.lineTo(cx+size*.40f,cy-size*.30f);path.lineTo(cx+size*.34f,cy+size*.18f);path.lineTo(cx,cy+size*.48f);path.lineTo(cx-size*.34f,cy+size*.18f);path.lineTo(cx-size*.40f,cy-size*.30f);path.close();canvas.drawPath(path,fill)}
-            3->{for(i in 0 until 10){val r=if(i%2==0)size*.48f else size*.34f;val ang=-Math.PI/2+i*2*Math.PI/10;val x=cx+(kotlin.math.cos(ang)*r).toFloat();val y=cy+(kotlin.math.sin(ang)*r).toFloat();if(i==0)path.moveTo(x,y)else path.lineTo(x,y)};path.close();canvas.drawPath(path,fill)}
-            4->{for(i in 0 until 6){val ang=Math.PI/3*i-Math.PI/2;val x=cx+(kotlin.math.cos(ang)*size*.46f).toFloat();val y=cy+(kotlin.math.sin(ang)*size*.46f).toFloat();if(i==0)path.moveTo(x,y)else path.lineTo(x,y)};path.close();canvas.drawPath(path,fill)}
-            5->{canvas.drawCircle(cx,cy,size*.46f,fill);val ring=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=Color.WHITE;this.style=Paint.Style.STROKE;strokeWidth=size*.055f};canvas.drawCircle(cx,cy,size*.34f,ring)}
-            else->{val rect=android.graphics.RectF(cx-size*.44f,cy-size*.44f,cx+size*.44f,cy+size*.44f);canvas.drawRoundRect(rect,size*.22f,size*.22f,fill)}
+        val cx = width / 2f
+        val cy = height / 2f
+        val size = minOf(width, height) * 0.84f
+        val fillColor = when (style) {
+            1 -> Color.rgb(96, 96, 96)
+            2 -> Color.rgb(20, 20, 20)
+            else -> Color.rgb(24, 119, 242)
         }
-        val tick=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=Color.WHITE;this.style=Paint.Style.STROKE;strokeWidth=size*.12f;strokeCap=Paint.Cap.ROUND;strokeJoin=Paint.Join.ROUND}
-        val check=Path().apply{moveTo(cx-size*.20f,cy+size*.01f);lineTo(cx-size*.055f,cy+size*.16f);lineTo(cx+size*.24f,cy-size*.17f)}
-        canvas.drawPath(check,tick)
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fillColor; this.style = Paint.Style.FILL }
+        if (style == 2) {
+            val star = Path()
+            for (i in 0 until 10) {
+                val radius = if (i % 2 == 0) size * .47f else size * .25f
+                val angle = -Math.PI / 2 + i * Math.PI / 5
+                val x = cx + (kotlin.math.cos(angle) * radius).toFloat()
+                val y = cy + (kotlin.math.sin(angle) * radius).toFloat()
+                if (i == 0) star.moveTo(x, y) else star.lineTo(x, y)
+            }
+            star.close()
+            canvas.drawPath(star, fill)
+        } else {
+            canvas.drawCircle(cx, cy, size * .46f, fill)
+            val tick = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                this.style = Paint.Style.STROKE
+                strokeWidth = size * .115f
+                strokeCap = Paint.Cap.ROUND
+                strokeJoin = Paint.Join.ROUND
+            }
+            val check = Path().apply {
+                moveTo(cx - size * .21f, cy + size * .01f)
+                lineTo(cx - size * .055f, cy + size * .16f)
+                lineTo(cx + size * .24f, cy - size * .17f)
+            }
+            canvas.drawPath(check, tick)
+        }
     }
 
     private fun createBadgeFile(style:Int):File {
