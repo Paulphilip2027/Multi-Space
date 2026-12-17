@@ -245,19 +245,39 @@ class SmartKeyboardService : InputMethodService() {
         else { activeWord = ""; activeSuggestions = emptyList(); renderSuggestions(emptyList()) }
     }
 
+    // A small built-in offline word list makes suggestions available even when
+    // the phone has no downloadable spell-checker dictionary installed.
+    private val offlineWords = (
+        "about above after again all also always am an and any are around as ask at " +
+        "back be because been before being best better between big can come could day " +
+        "did different do does doing down each even every feel few find first for from " +
+        "get give go good great had has have he her here him his how i if in into is it " +
+        "its just know like little long look love make many may me more most much my new " +
+        "no not now of off on one only or other our out over people please really right " +
+        "said same see she should so some something still take than that the their them " +
+        "then there these they thing think this time to too try up us use very want was " +
+        "way we well were what when where which who why will with work would yes you your " +
+        "hello thanks thank welcome morning afternoon evening today tomorrow nigeria " +
+        "keyboard smart royalty limited friend family message typing word words"
+    ).split(" ").distinct()
+
     private fun updateWordSuggestions() {
         val before = currentInputConnection?.getTextBeforeCursor(80, 0)?.toString().orEmpty()
         val word = before.takeLastWhile { it.isLetter() }
         activeWord = word
         if (word.length < 2) { renderSuggestions(emptyList()); return }
+        val local = offlineWords.filter { it.startsWith(word, ignoreCase = true) }
+            .sortedBy { it.length }.take(3)
+        renderSuggestions(local)
         try { spellSession?.getSuggestions(TextInfo(word), 5, true) }
-        catch (_: Exception) { renderSuggestions(emptyList()) }
+        catch (_: Exception) { /* Offline candidates remain visible. */ }
     }
 
     private fun renderSuggestions(words: List<String>) {
         val row = suggestionsRow ?: return
         row.removeAllViews()
-        val candidates = (listOf(activeWord).filter { it.isNotBlank() } + words).distinct().take(4)
+        val candidates = (listOf(activeWord).filter { it.isNotBlank() } + words + activeSuggestions)
+            .distinct().take(4)
         candidates.forEach { candidate ->
             val item = TextView(this).apply {
                 text = candidate
