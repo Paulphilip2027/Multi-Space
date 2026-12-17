@@ -255,7 +255,7 @@ class SmartKeyboardService : InputMethodService() {
     private fun drawBadge(canvas: Canvas, width: Float, height: Float, style: Int) {
         val cx=width/2f; val cy=height/2f; val size=minOf(width,height)*.82f
         val blue=when(style){2->Color.rgb(35,105,205);3->Color.rgb(20,130,235);6->Color.rgb(0,145,210);7->Color.rgb(112,78,210);else->Color.rgb(24,133,230)}
-        val fill=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=blue;style=Paint.Style.FILL}
+        val fill=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=blue;this.style=Paint.Style.FILL}
         val path=Path()
         when(style){
             0->canvas.drawCircle(cx,cy,size*.43f,fill)
@@ -273,8 +273,8 @@ class SmartKeyboardService : InputMethodService() {
 
     private fun createBadgeFile(style:Int):File {
         val dir=File(cacheDir,"badges").apply{mkdirs()};val file=File(dir,"badge_$style.png")
-        val bitmap=Bitmap.createBitmap(256,256,Bitmap.Config.ARGB_8888)
-        drawBadge(Canvas(bitmap),256f,256f,style)
+        val bitmap=Bitmap.createBitmap(72,72,Bitmap.Config.ARGB_8888)
+        drawBadge(Canvas(bitmap),72f,72f,style)
         FileOutputStream(file).use{bitmap.compress(Bitmap.CompressFormat.PNG,100,it)}
         bitmap.recycle();return file
     }
