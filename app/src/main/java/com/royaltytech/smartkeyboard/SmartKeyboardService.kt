@@ -7,6 +7,11 @@ import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.view.textservice.SpellCheckerSession
+import android.view.textservice.SuggestionsInfo
+import android.view.textservice.TextInfo
+import android.view.textservice.TextServicesManager
+import java.util.Locale
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -18,10 +23,36 @@ class SmartKeyboardService : InputMethodService() {
     private var badges = false
     private var caps = true
     private var root: LinearLayout? = null
+    private var suggestionsRow: LinearLayout? = null
+    private var spellSession: SpellCheckerSession? = null
+    private var activeWord: String = ""
+    private val spellListener = object : SpellCheckerSession.SpellCheckerSessionListener {
+        override fun onGetSuggestions(results: Array<out SuggestionsInfo>?, sequence: Int) {
+            val words = results?.flatMap { info -> (0 until info.suggestionsCount).mapNotNull { i -> info.getSuggestionAt(i) } }?.distinct()?.take(3).orEmpty()
+            activeSuggestions = words
+            runOnUiThread { renderSuggestions(words) }
+        }
+        override fun onGetSentenceSuggestions(results: Array<out android.view.textservice.SentenceSuggestionsInfo>?) {}
+    }
+    private var activeSuggestions: List<String> = emptyList()
 
     // Only keep text the user explicitly deleted through this keyboard.
     // It is held in memory for this keyboard session and is never uploaded.
     private val undoStack = ArrayDeque<String>()
+
+    override fun onCreate() {
+        super.onCreate()
+        try {
+            val manager = getSystemService(TEXT_SERVICES_MANAGER_SERVICE) as TextServicesManager
+            spellSession = manager.newSpellCheckerSession(null, Locale("en", "US"), spellListener, true)
+        } catch (_: Exception) { spellSession = null }
+    }
+
+    override fun onDestroy() {
+        spellSession?.close()
+        spellSession = null
+        super.onDestroy()
+    }
 
     override fun onCreateInputView(): View = buildKeyboard()
 
@@ -67,6 +98,8 @@ class SmartKeyboardService : InputMethodService() {
             } catch (_: Exception) {}
         })
         panel.addView(toolbar)
+        suggestionsRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        panel.addView(suggestionsRow)
 
         if (badges) {
             val badgeRow = LinearLayout(this).apply {
@@ -204,7 +237,48 @@ class SmartKeyboardService : InputMethodService() {
     }
 
     private fun insert(value: String) {
-        currentInputConnection?.commitText(value, 1)
+        val ic = currentInputConnection ?: return
+        ic.commitText(value, 1)
+        if (value.length == 1 && value[0].isLetter()) updateWordSuggestions()
+        else { activeWord = ""; activeSuggestions = emptyList(); renderSuggestions(emptyList()) }
+    }
+
+    private fun updateWordSuggestions() {
+        val before = currentInputConnection?.getTextBeforeCursor(80, 0)?.toString().orEmpty()
+        val word = before.takeLastWhile { it.isLetter() }
+        activeWord = word
+        if (word.length < 2) { renderSuggestions(emptyList()); return }
+        try { spellSession?.getSuggestions(TextInfo(word), 5, true) }
+        catch (_: Exception) { renderSuggestions(emptyList()) }
+    }
+
+    private fun renderSuggestions(words: List<String>) {
+        val row = suggestionsRow ?: return
+        row.removeAllViews()
+        val candidates = (listOf(activeWord).filter { it.isNotBlank() } + words).distinct().take(4)
+        candidates.forEach { candidate ->
+            val item = TextView(this).apply {
+                text = candidate
+                textSize = 14f
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                setPadding(dp(10), dp(7), dp(10), dp(7))
+                setOnClickListener { chooseSuggestion(candidate) }
+            }
+            row.addView(item, LinearLayout.LayoutParams(0, dp(36), 1f))
+        }
+    }
+
+    private fun chooseSuggestion(word: String) {
+        val ic = currentInputConnection ?: return
+        val before = ic.getTextBeforeCursor(80, 0)?.toString().orEmpty()
+        val current = before.takeLastWhile { it.isLetter() }
+        if (current.isNotEmpty()) ic.deleteSurroundingText(current.length, 0)
+        val replacement = if (current.firstOrNull()?.isUpperCase() == true) word.replaceFirstChar { it.uppercase() } else word
+        ic.commitText("$replacement ", 1)
+        activeWord = ""
+        activeSuggestions = emptyList()
+        renderSuggestions(emptyList())
     }
 
     private fun deleteBackward() {
