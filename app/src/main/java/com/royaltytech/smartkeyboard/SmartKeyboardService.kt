@@ -2,6 +2,16 @@ package com.royaltytech.smartkeyboard
 
 import android.inputmethodservice.InputMethodService
 import android.graphics.Color
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Bitmap
+import android.net.Uri
+import android.content.ClipDescription
+import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputContentInfo
+import java.io.File
+import java.io.FileOutputStream
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
@@ -23,6 +33,7 @@ import java.util.ArrayDeque
 class SmartKeyboardService : InputMethodService() {
     private var symbols = false
     private var badges = false
+    private var selectedBadge = 0
     private var caps = true
     private var root: LinearLayout? = null
     private var suggestionsRow: LinearLayout? = null
@@ -104,18 +115,30 @@ class SmartKeyboardService : InputMethodService() {
         panel.addView(suggestionsRow)
 
         if (badges) {
-            val badgeRow = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER
+            val names = listOf("Classic", "Scallop", "Shield", "Star", "Hexagon", "Double ring", "Rosette", "Premium")
+            val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            names.indices.chunked(4).forEach { indices ->
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+                indices.forEach { index ->
+                    val cell = LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                        setPadding(dp(3), dp(3), dp(3), dp(3))
+                        setBackgroundColor(if (selectedBadge == index) Color.rgb(40, 76, 112) else Color.TRANSPARENT)
+                        setOnClickListener { selectedBadge = index; refreshKeyboard(panel) }
+                    }
+                    cell.addView(BadgePreview(this@SmartKeyboardService, index), LinearLayout.LayoutParams(dp(42), dp(42)))
+                    cell.addView(TextView(this@SmartKeyboardService).apply { text = names[index]; textSize = 10f; gravity = Gravity.CENTER; setTextColor(Color.WHITE) })
+                    row.addView(cell, LinearLayout.LayoutParams(0, dp(66), 1f))
+                }
+                grid.addView(row)
             }
-            badgeRow.addView(badgeChoice(Color.rgb(75, 155, 245)) { insert("🔵✓"); badges = false; refreshKeyboard(panel) },
-                LinearLayout.LayoutParams(0, dp(54), 1f).apply { setMargins(dp(3), dp(5), dp(3), dp(5)) })
-            badgeRow.addView(badgeChoice(Color.rgb(45, 130, 235)) { insert("🔵✓"); badges = false; refreshKeyboard(panel) },
-                LinearLayout.LayoutParams(0, dp(54), 1f).apply { setMargins(dp(3), dp(5), dp(3), dp(5)) })
-            badgeRow.addView(badgeChoice(Color.rgb(35, 105, 210)) { insert("🔵✓"); badges = false; refreshKeyboard(panel) },
-                LinearLayout.LayoutParams(0, dp(54), 1f).apply { setMargins(dp(3), dp(5), dp(3), dp(5)) })
-            panel.addView(badgeRow)
-            panel.addView(tool("Tap a badge to insert it. These are decorative symbols, not account verification." ) {})
+            panel.addView(grid)
+            val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+            actions.addView(tool("Insert sticker") { insertBadgeImage(selectedBadge) }, LinearLayout.LayoutParams(0, dp(42), 1f))
+            actions.addView(tool("Share image") { shareBadgeImage(selectedBadge) }, LinearLayout.LayoutParams(0, dp(42), 1f))
+            actions.addView(tool("ABC") { badges = false; refreshKeyboard(panel) }, LinearLayout.LayoutParams(0, dp(42), 1f))
+            panel.addView(actions)
+            panel.addView(tool("Original decorative stickers • not official account verification") {})
         } else if (symbols) {
             addRow(panel, listOf("₦","$","€","£","¥","₹","₵","₩","₽","₺"))
             addRow(panel, listOf("₫","₱","฿","₪","₴","₡","₲","₭","₮","₼"))
@@ -214,6 +237,57 @@ class SmartKeyboardService : InputMethodService() {
         }
     }
 
+
+    private inner class BadgePreview(context: android.content.Context, private val style: Int) : View(context) {
+        override fun onDraw(canvas: Canvas) { super.onDraw(canvas); drawBadge(canvas, width.toFloat(), height.toFloat(), style) }
+    }
+
+    private fun drawBadge(canvas: Canvas, width: Float, height: Float, style: Int) {
+        val cx=width/2f; val cy=height/2f; val size=minOf(width,height)*.82f
+        val blue=when(style){2->Color.rgb(35,105,205);3->Color.rgb(20,130,235);6->Color.rgb(0,145,210);7->Color.rgb(112,78,210);else->Color.rgb(24,133,230)}
+        val fill=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=blue;style=Paint.Style.FILL}
+        val path=Path()
+        when(style){
+            0->canvas.drawCircle(cx,cy,size*.43f,fill)
+            1,6->{val n=if(style==1)24 else 16;for(i in 0 until n){val r=if(i%2==0)size*.48f else size*.40f;val ang=-Math.PI/2+i*2*Math.PI/n;val x=cx+(kotlin.math.cos(ang)*r).toFloat();val y=cy+(kotlin.math.sin(ang)*r).toFloat();if(i==0)path.moveTo(x,y)else path.lineTo(x,y)};path.close();canvas.drawPath(path,fill)}
+            2->{path.moveTo(cx,cy-size*.48f);path.lineTo(cx+size*.40f,cy-size*.30f);path.lineTo(cx+size*.34f,cy+size*.18f);path.lineTo(cx,cy+size*.48f);path.lineTo(cx-size*.34f,cy+size*.18f);path.lineTo(cx-size*.40f,cy-size*.30f);path.close();canvas.drawPath(path,fill)}
+            3->{for(i in 0 until 10){val r=if(i%2==0)size*.48f else size*.34f;val ang=-Math.PI/2+i*2*Math.PI/10;val x=cx+(kotlin.math.cos(ang)*r).toFloat();val y=cy+(kotlin.math.sin(ang)*r).toFloat();if(i==0)path.moveTo(x,y)else path.lineTo(x,y)};path.close();canvas.drawPath(path,fill)}
+            4->{for(i in 0 until 6){val ang=Math.PI/3*i-Math.PI/2;val x=cx+(kotlin.math.cos(ang)*size*.46f).toFloat();val y=cy+(kotlin.math.sin(ang)*size*.46f).toFloat();if(i==0)path.moveTo(x,y)else path.lineTo(x,y)};path.close();canvas.drawPath(path,fill)}
+            5->{canvas.drawCircle(cx,cy,size*.46f,fill);val ring=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=Color.WHITE;style=Paint.Style.STROKE;strokeWidth=size*.055f};canvas.drawCircle(cx,cy,size*.34f,ring)}
+            else->{val rect=android.graphics.RectF(cx-size*.44f,cy-size*.44f,cx+size*.44f,cy+size*.44f);canvas.drawRoundRect(rect,size*.22f,size*.22f,fill)}
+        }
+        val tick=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=Color.WHITE;style=Paint.Style.STROKE;strokeWidth=size*.12f;strokeCap=Paint.Cap.ROUND;strokeJoin=Paint.Join.ROUND}
+        val check=Path().apply{moveTo(cx-size*.20f,cy+size*.01f);lineTo(cx-size*.055f,cy+size*.16f);lineTo(cx+size*.24f,cy-size*.17f)}
+        canvas.drawPath(check,tick)
+    }
+
+    private fun createBadgeFile(style:Int):File {
+        val dir=File(cacheDir,"badges").apply{mkdirs()};val file=File(dir,"badge_$style.png")
+        val bitmap=Bitmap.createBitmap(256,256,Bitmap.Config.ARGB_8888)
+        drawBadge(Canvas(bitmap),256f,256f,style)
+        FileOutputStream(file).use{bitmap.compress(Bitmap.CompressFormat.PNG,100,it)}
+        bitmap.recycle();return file
+    }
+
+    private fun insertBadgeImage(style:Int) {
+        if(android.os.Build.VERSION.SDK_INT<25){shareBadgeImage(style);return}
+        try{
+            val file=createBadgeFile(style)
+            val uri=Uri.parse("content://$packageName.badges/badge/\${file.name}")
+            val info=InputContentInfo(uri,ClipDescription("Decorative badge",arrayOf("image/png")),null)
+            val ok=currentInputConnection?.commitContent(info,InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,null)==true
+            if(!ok)shareBadgeImage(style)
+        }catch(_:Exception){shareBadgeImage(style)}
+    }
+
+    private fun shareBadgeImage(style:Int) {
+        try{
+            val file=createBadgeFile(style)
+            val uri=Uri.parse("content://$packageName.badges/badge/\${file.name}")
+            val send=android.content.Intent(android.content.Intent.ACTION_SEND).apply{type="image/png";putExtra(android.content.Intent.EXTRA_STREAM,uri);addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK)}
+            startActivity(android.content.Intent.createChooser(send,"Share badge").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        }catch(_:Exception){}
+    }
     private fun key(label: String, action: () -> Unit): Button = Button(this).apply {
         text = label
         isAllCaps = false
