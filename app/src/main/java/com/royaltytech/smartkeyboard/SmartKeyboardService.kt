@@ -72,11 +72,11 @@ class SmartKeyboardService : InputMethodService() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
             }
-            badgeRow.addView(key("🔵✓") { insert("🔵✓"); badges = false; refreshKeyboard(panel) },
+            badgeRow.addView(badgeChoice(Color.rgb(75, 155, 245)) { insert("🔵✓"); badges = false; refreshKeyboard(panel) },
                 LinearLayout.LayoutParams(0, dp(54), 1f).apply { setMargins(dp(3), dp(5), dp(3), dp(5)) })
-            badgeRow.addView(key("☑️") { insert("☑️"); badges = false; refreshKeyboard(panel) },
+            badgeRow.addView(badgeChoice(Color.rgb(45, 130, 235)) { insert("🔵✓"); badges = false; refreshKeyboard(panel) },
                 LinearLayout.LayoutParams(0, dp(54), 1f).apply { setMargins(dp(3), dp(5), dp(3), dp(5)) })
-            badgeRow.addView(key("🔷✓") { insert("🔷✓"); badges = false; refreshKeyboard(panel) },
+            badgeRow.addView(badgeChoice(Color.rgb(35, 105, 210)) { insert("🔵✓"); badges = false; refreshKeyboard(panel) },
                 LinearLayout.LayoutParams(0, dp(54), 1f).apply { setMargins(dp(3), dp(5), dp(3), dp(5)) })
             panel.addView(badgeRow)
             panel.addView(tool("Tap a badge to insert it. These are decorative symbols, not account verification." ) {})
@@ -137,6 +137,38 @@ class SmartKeyboardService : InputMethodService() {
             ).apply { setMargins(dp(2), dp(3), dp(2), dp(3)) })
         }
         panel.addView(row)
+    }
+
+    // Compact, softly shaded blue verification-style badge preview.
+    // The inserted text is a Unicode symbol pair, so its final appearance depends on the receiving app/font.
+    private fun badgeChoice(baseBlue: Int, action: () -> Unit): TextView = TextView(this).apply {
+        text = "✓"
+        textSize = 15f
+        typeface = Typeface.DEFAULT_BOLD
+        gravity = Gravity.CENTER
+        setTextColor(Color.WHITE)
+        background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(
+                Color.rgb(
+                    (Color.red(baseBlue) + 24).coerceAtMost(255),
+                    (Color.green(baseBlue) + 24).coerceAtMost(255),
+                    (Color.blue(baseBlue) + 24).coerceAtMost(255)
+                ),
+                baseBlue,
+                Color.rgb(
+                    (Color.red(baseBlue) - 18).coerceAtLeast(0),
+                    (Color.green(baseBlue) - 18).coerceAtLeast(0),
+                    (Color.blue(baseBlue) - 18).coerceAtLeast(0)
+                )
+            )
+        ).apply {
+            shape = GradientDrawable.OVAL
+            setStroke(dp(1), Color.argb(150, 205, 230, 255))
+        }
+        elevation = dp(2).toFloat()
+        setOnClickListener { action() }
+        contentDescription = "Blue decorative check badge"
     }
 
     private fun key(label: String, action: () -> Unit): Button = Button(this).apply {
