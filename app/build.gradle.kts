@@ -4,15 +4,15 @@ plugins {
 }
 
 android {
-    namespace = "com.royaltytech.multispace"
+    namespace = "com.royaltytech.smartkeyboard"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.royaltytech.multispace"
-        minSdk = 28
-        targetSdk = 35
+        applicationId = "com.royaltytech.smartkeyboard"
+        minSdk = 21
+        targetSdk = 28
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "2026.1"
     }
 
     compileOptions {
