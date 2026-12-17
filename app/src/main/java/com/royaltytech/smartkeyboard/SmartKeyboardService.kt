@@ -1,0 +1,138 @@
+package com.royaltytech.smartkeyboard
+
+import android.inputmethodservice.InputMethodService
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.view.ViewGroup
+
+class SmartKeyboardService : InputMethodService() {
+    private var symbols = false
+    private var caps = true
+    private var root: LinearLayout? = null
+
+    override fun onCreateInputView(): View {
+        return buildKeyboard()
+    }
+
+    override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
+        super.onStartInputView(info, restarting)
+        root?.let { refreshKeyboard(it) }
+    }
+
+    private fun buildKeyboard(): View {
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(4), dp(6), dp(4), dp(7))
+            setBackgroundColor(Color.rgb(18, 27, 42))
+        }
+        root = panel
+        refreshKeyboard(panel)
+        return panel
+    }
+
+    private fun refreshKeyboard(panel: LinearLayout) {
+        panel.removeAllViews()
+        val toolbar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        toolbar.addView(tool("☺") { insert("😊") })
+        toolbar.addView(tool("₦  $  €") { symbols = !symbols; refreshKeyboard(panel) })
+        toolbar.addView(tool("⚙") {
+            try {
+                val i = android.content.Intent(this, PreferencesActivity::class.java)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(i)
+            } catch (_: Exception) {}
+        })
+        panel.addView(toolbar)
+        if (symbols) {
+            addRow(panel, listOf("₦","$","€","£","¥","₹","₵","₩","₽","₺"))
+            addRow(panel, listOf("₫","₱","฿","₪","₴","₡","₲","₭","₮","₼"))
+            addRow(panel, listOf("+","-","×","÷","=","%","#","@","&","*"))
+            addRow(panel, listOf("!","?","(",")","[","]","{","}",":",";"))
+            addActionRow(panel, listOf("ABC" to { symbols = false; refreshKeyboard(panel) },
+                "⌫" to { currentInputConnection?.deleteSurroundingText(1, 0) },
+                "Space" to { insert(" ") },
+                "↵" to { sendEnter() }))
+        } else {
+            addRow(panel, listOf("q","w","e","r","t","y","u","i","o","p").map { if (caps) it.uppercase() else it })
+            addRow(panel, listOf("a","s","d","f","g","h","j","k","l").map { if (caps) it.uppercase() else it })
+            addActionRow(panel, listOf("⇧" to { caps = !caps; refreshKeyboard(panel) }) +
+                listOf("z","x","c","v","b","n","m").map { letter -> letter to { insert(if (caps) letter.uppercase() else letter) } } +
+                listOf("⌫" to { currentInputConnection?.deleteSurroundingText(1, 0) }))
+            addActionRow(panel, listOf("?123" to { symbols = true; refreshKeyboard(panel) },
+                ", " to { insert(",") },
+                "☺" to { insert("😊") },
+                "English" to { insert(" ") },
+                "." to { insert(".") },
+                "↵" to { sendEnter() }))
+        }
+    }
+
+    private fun addRow(panel: LinearLayout, keys: List<String>) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        keys.forEach { label ->
+            row.addView(key(label) { insert(label) }, LinearLayout.LayoutParams(0, dp(45), 1f).apply {
+                setMargins(dp(2), dp(3), dp(2), dp(3))
+            })
+        }
+        panel.addView(row)
+    }
+
+    private fun addActionRow(panel: LinearLayout, keys: List<Pair<String, () -> Unit>>) {
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        keys.forEach { pair ->
+            row.addView(key(pair.first, pair.second), LinearLayout.LayoutParams(0, dp(46), if (pair.first == "Space" || pair.first == "English") 2f else 1f).apply {
+                setMargins(dp(2), dp(3), dp(2), dp(3))
+            })
+        }
+        panel.addView(row)
+    }
+
+    private fun key(label: String, action: () -> Unit): Button = Button(this).apply {
+        text = label
+        isAllCaps = false
+        textSize = if (label.length > 2) 12f else 18f
+        typeface = Typeface.DEFAULT
+        setTextColor(Color.WHITE)
+        background = GradientDrawable().apply {
+            setColor(if (label == "↵" || label == "?123" || label == "⇧") Color.rgb(45, 105, 190) else Color.rgb(44, 57, 75))
+            cornerRadius = dp(7).toFloat()
+        }
+        setPadding(0, 0, 0, 0)
+        setOnClickListener { action() }
+    }
+
+    private fun tool(label: String, action: () -> Unit): TextView = TextView(this).apply {
+        text = label
+        textSize = 15f
+        gravity = Gravity.CENTER
+        setTextColor(Color.rgb(210, 225, 245))
+        setPadding(dp(10), dp(7), dp(10), dp(7))
+        setOnClickListener { action() }
+    }
+
+    private fun insert(value: String) {
+        currentInputConnection?.commitText(value, 1)
+    }
+
+    private fun sendEnter() {
+        val ic = currentInputConnection ?: return
+        val action = currentInputEditorInfo?.imeOptions?.and(EditorInfo.IME_MASK_ACTION)
+        if (action != null && action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED) {
+            ic.performEditorAction(action)
+        } else {
+            ic.commitText("\n", 1)
+        }
+    }
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+}
