@@ -40,7 +40,7 @@ class SmartKeyboardService : InputMethodService() {
     private var spellSession: SpellCheckerSession? = null
     private var activeWord: String = ""
     private val spellListener = object : SpellCheckerSession.SpellCheckerSessionListener {
-        override fun onGetSuggestions(results: Array<out SuggestionsInfo>?, sequence: Int) {
+        override fun onGetSuggestions(results: Array<out SuggestionsInfo>?) {
             val words = results?.flatMap { info -> (0 until info.suggestionsCount).mapNotNull { i -> info.getSuggestionAt(i) } }?.distinct()?.take(3).orEmpty()
             activeSuggestions = words
             Handler(Looper.getMainLooper()).post { renderSuggestions(words) }
@@ -181,7 +181,7 @@ class SmartKeyboardService : InputMethodService() {
             gravity = Gravity.CENTER
         }
         keys.forEach { label ->
-            row.addView(key(label) { insert(label) }, LinearLayout.LayoutParams(0, dp(50), 1f).apply {
+            row.addView(key(label) { insert(label) }, LinearLayout.LayoutParams(0, dp(58), 1f).apply {
                 setMargins(dp(2), dp(3), dp(2), dp(3))
             })
         }
@@ -192,7 +192,7 @@ class SmartKeyboardService : InputMethodService() {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         keys.forEach { pair ->
             row.addView(key(pair.first, pair.second), LinearLayout.LayoutParams(
-                0, dp(50), if (pair.first == "Space" || pair.first == "English") 2f else 1f
+                0, dp(58), if (pair.first == "Space" || pair.first == "English") 2f else 1f
             ).apply { setMargins(dp(2), dp(3), dp(2), dp(3)) })
         }
         panel.addView(row)
@@ -253,10 +253,10 @@ class SmartKeyboardService : InputMethodService() {
             2->{path.moveTo(cx,cy-size*.48f);path.lineTo(cx+size*.40f,cy-size*.30f);path.lineTo(cx+size*.34f,cy+size*.18f);path.lineTo(cx,cy+size*.48f);path.lineTo(cx-size*.34f,cy+size*.18f);path.lineTo(cx-size*.40f,cy-size*.30f);path.close();canvas.drawPath(path,fill)}
             3->{for(i in 0 until 10){val r=if(i%2==0)size*.48f else size*.34f;val ang=-Math.PI/2+i*2*Math.PI/10;val x=cx+(kotlin.math.cos(ang)*r).toFloat();val y=cy+(kotlin.math.sin(ang)*r).toFloat();if(i==0)path.moveTo(x,y)else path.lineTo(x,y)};path.close();canvas.drawPath(path,fill)}
             4->{for(i in 0 until 6){val ang=Math.PI/3*i-Math.PI/2;val x=cx+(kotlin.math.cos(ang)*size*.46f).toFloat();val y=cy+(kotlin.math.sin(ang)*size*.46f).toFloat();if(i==0)path.moveTo(x,y)else path.lineTo(x,y)};path.close();canvas.drawPath(path,fill)}
-            5->{canvas.drawCircle(cx,cy,size*.46f,fill);val ring=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=Color.WHITE;style=Paint.Style.STROKE;strokeWidth=size*.055f};canvas.drawCircle(cx,cy,size*.34f,ring)}
+            5->{canvas.drawCircle(cx,cy,size*.46f,fill);val ring=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=Color.WHITE;this.style=Paint.Style.STROKE;strokeWidth=size*.055f};canvas.drawCircle(cx,cy,size*.34f,ring)}
             else->{val rect=android.graphics.RectF(cx-size*.44f,cy-size*.44f,cx+size*.44f,cy+size*.44f);canvas.drawRoundRect(rect,size*.22f,size*.22f,fill)}
         }
-        val tick=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=Color.WHITE;style=Paint.Style.STROKE;strokeWidth=size*.12f;strokeCap=Paint.Cap.ROUND;strokeJoin=Paint.Join.ROUND}
+        val tick=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=Color.WHITE;this.style=Paint.Style.STROKE;strokeWidth=size*.12f;strokeCap=Paint.Cap.ROUND;strokeJoin=Paint.Join.ROUND}
         val check=Path().apply{moveTo(cx-size*.20f,cy+size*.01f);lineTo(cx-size*.055f,cy+size*.16f);lineTo(cx+size*.24f,cy-size*.17f)}
         canvas.drawPath(check,tick)
     }
@@ -291,7 +291,7 @@ class SmartKeyboardService : InputMethodService() {
     private fun key(label: String, action: () -> Unit): Button = Button(this).apply {
         text = label
         isAllCaps = false
-        textSize = if (label.length > 2) 14f else 20f
+        textSize = if (label.length > 2) 15f else 25f
         typeface = Typeface.DEFAULT
         setTextColor(Color.WHITE)
         background = GradientDrawable().apply {
@@ -343,7 +343,7 @@ class SmartKeyboardService : InputMethodService() {
         val local = offlineWords.filter { it.startsWith(word, ignoreCase = true) }
             .sortedBy { it.length }.take(3)
         renderSuggestions(local)
-        try { spellSession?.getSuggestions(TextInfo(word), 5, true) }
+        try { spellSession?.getSuggestions(arrayOf(TextInfo(word)), 5, true) }
         catch (_: Exception) { /* Offline candidates remain visible. */ }
     }
 
