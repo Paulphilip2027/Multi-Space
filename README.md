@@ -1,36 +1,33 @@
-# Smart Keyboard – 2027 Edition
+# Royalty Smart Keyboard
 
-A native Android Input Method Editor (IME) by **Royalty Tech Limited**.
+A native Android keyboard (input method editor) by **Royalty Tech Limited**.
 
 ## Platform
-- Minimum Android: 5.0 (API 21)
-- Build target: Android API 35
+- Minimum Android: 5.0 (API 21); compatible in principle with Android 9 and newer.
 - Package: `com.royaltytech.smartkeyboard`
-- Version: 2027.1
+- Development version: 2027.1
 
-## First working foundation
-- Android system keyboard service registration.
-- Onboarding screen with explicit Android enable/select keyboard steps.
-- Basic offline QWERTY typing, shift, delete, space and enter.
-- Offline currency/symbol panel including Nigerian Naira (₦), US dollar ($), euro (€), pound (£), yen (¥), rupee (₹), cedi (₵), won (₩), ruble (₽), lira (₺), dong (₫), peso (₱), baht (฿), shekel (₪), hryvnia (₴), colón (₡), guaraní (₲), kip (₭), tögrög (₮), manat (₼), and common punctuation.
-- Basic emoji shortcut.
-- A named platform badge picker for Facebook, Instagram, TikTok, YouTube, WhatsApp, X, Snap Star and Spotify, with compact transparent preview artwork and brand-colour labels. These are visual references, not official platform-issued assets or proof of account verification.
-- Voice typing integration through the device speech-recognition service (requires microphone permission and a compatible recognition service).
-- Local setup and settings screens.
-- No network permission and no keystroke collection/transmission.
+## Implemented in the current development branch
+- Android keyboard registration and onboarding to enable/select the keyboard.
+- QWERTY typing with shift, one-shot uppercase and double-tap Caps Lock.
+- Permanent number row and quick punctuation row.
+- Long-press character alternatives with a selectable popup.
+- Dedicated symbols page with currencies (including Nigerian Naira), mathematics, technical symbols and punctuation.
+- Offline emoji picker with categories for faces, hands, hearts, nature and objects.
+- Basic word suggestions from a bundled offline word list, with optional Android spell-checker suggestions when available.
+- Backspace, forward delete and session-only undo for text deleted through this keyboard.
+- Voice typing through the Android speech-recognition service when available and microphone permission is granted.
+- On-device appearance preferences: Midnight, Ocean Blue, Forest Green and Clean Light.
+- A named platform-verification catalogue. The catalogue is not yet populated with authentic official badge artwork; badge insertion is intentionally unavailable until assets are verified and packaged.
 
-## Planned stages (not yet implemented)
-- Personal photo backgrounds and multiple polished themes.
-- Full emoji and sticker library, GIF search/download.
-- Clipboard manager with Android version and privacy restrictions respected.
-- Decorative font/Unicode styles and personal dictionary.
-- Laugh audio playback and user-initiated audio sharing.
-- More advanced predictive typing and swipe typing.
-
-## Important compatibility notes
-The app cannot silently become the default keyboard. Users must enable and select it in Android settings. Some secure/password fields and some apps restrict input method features. Android APKs do not install on iPhone; iOS support would require a separate iOS keyboard app.
-
-Basic typing and bundled symbols work offline. Voice typing depends on the speech-recognition service available on the device and may require internet access. Badge images are currently compact visual references rather than licensed official platform artwork. The current code is still a development build and must pass automated compilation and real-device testing before being called release-ready.
+## Privacy and limitations
+- The keyboard currently has no network permission and does not collect or transmit typed text.
+- Undo history is held in memory for the active keyboard session and cleared when input ends or changes.
+- Voice typing is handled by the speech-recognition service on the device; that service may have its own network and privacy behaviour.
+- Android may restrict keyboards in password/secure fields and some apps.
+- Users must explicitly enable and select the keyboard in Android settings.
+- Personal photo backgrounds, expanded language layouts/dictionaries, clipboard history, custom font styles, swipe typing, stickers/GIFs and genuine platform badge artwork are not yet implemented.
+- This is a development build. Automated compilation is not a substitute for installation, runtime, accessibility, privacy and compatibility testing on physical devices.
 
 ## Build
-GitHub Actions builds a debug APK on pushes to `main`. Debug APKs are for testing, not Play Store release signing.
+GitHub Actions builds a debug APK on pushes to `main`. Debug APKs are for testing and are not signed for Play Store release.
