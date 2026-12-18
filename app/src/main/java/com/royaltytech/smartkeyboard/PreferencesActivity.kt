@@ -6,33 +6,83 @@ import android.graphics.Color
 import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Button
+import android.graphics.drawable.GradientDrawable
 
 class PreferencesActivity : Activity() {
+    private val prefs by lazy { getSharedPreferences("keyboard_preferences", MODE_PRIVATE) }
+    private val themes = listOf(
+        Theme("Midnight", "midnight", Color.rgb(18, 27, 42), Color.rgb(44, 57, 75), Color.WHITE),
+        Theme("Ocean blue", "ocean", Color.rgb(8, 32, 55), Color.rgb(22, 91, 137), Color.WHITE),
+        Theme("Forest green", "forest", Color.rgb(13, 38, 31), Color.rgb(35, 91, 66), Color.WHITE),
+        Theme("Clean light", "light", Color.rgb(232, 238, 245), Color.rgb(255, 255, 255), Color.rgb(25, 39, 55))
+    )
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        render()
+    }
+
+    private fun render() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(22), dp(28), dp(22), dp(22))
             setBackgroundColor(Color.rgb(9, 18, 30))
         }
         root.addView(TextView(this).apply {
-            text = "Smart Keyboard settings"
-            textSize = 25f
+            text = "Keyboard appearance"
+            textSize = 26f
             setTextColor(Color.WHITE)
         })
         root.addView(TextView(this).apply {
-            text = "This first build provides the keyboard setup and core typing foundation. Theme selection, personal photo backgrounds, advanced fonts, clipboard tools and media collections will be added in later tested stages."
-            textSize = 15f
+            text = "Choose a built-in colour theme. Your choice is saved on this device and used by the keyboard."
+            textSize = 14f
             setTextColor(Color.LTGRAY)
-            setPadding(0, dp(18), 0, 0)
+            setPadding(0, dp(10), 0, dp(18))
+        })
+        val current = prefs.getString("theme", "midnight") ?: "midnight"
+        themes.forEach { theme ->
+            val selected = theme.id == current
+            val button = Button(this).apply {
+                text = (if (selected) "✓  " else "") + theme.name
+                isAllCaps = false
+                textSize = 16f
+                setTextColor(theme.text)
+                background = GradientDrawable().apply {
+                    setColor(theme.key)
+                    cornerRadius = dp(12).toFloat()
+                    setStroke(dp(if (selected) 3 else 1), if (selected) Color.rgb(67, 156, 255) else Color.rgb(105, 122, 142))
+                }
+                setOnClickListener {
+                    prefs.edit().putString("theme", theme.id).apply()
+                    render()
+                }
+            }
+            root.addView(button, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(58)).apply {
+                bottomMargin = dp(10)
+            })
+        }
+        root.addView(TextView(this).apply {
+            text = "More personalisation"
+            textSize = 20f
+            setTextColor(Color.WHITE)
+            setPadding(0, dp(20), 0, dp(8))
         })
         root.addView(TextView(this).apply {
-            text = "Offline symbols include Nigerian Naira ₦, dollar $, pound £, euro €, yen ¥, rupee ₹, cedi ₵, won ₩, ruble ₽ and more."
-            textSize = 15f
-            setTextColor(Color.WHITE)
-            setPadding(0, dp(18), 0, 0)
+            text = "Personal photo backgrounds, font styles, clipboard history and swipe typing are not included yet. They need separate implementation and testing. Core typing and bundled symbols work offline. Voice typing depends on your phone's speech-recognition service."
+            textSize = 14f
+            setTextColor(Color.LTGRAY)
+        })
+        root.addView(TextView(this).apply {
+            text = "Royalty Smart Keyboard • Royalty Tech Limited"
+            textSize = 12f
+            gravity = Gravity.CENTER
+            setTextColor(Color.rgb(165, 180, 198))
+            setPadding(0, dp(26), 0, 0)
         })
         setContentView(root)
     }
+
+    private data class Theme(val name: String, val id: String, val panel: Int, val key: Int, val text: Int)
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 }
