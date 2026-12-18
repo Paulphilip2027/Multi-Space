@@ -41,6 +41,8 @@ class SmartKeyboardService : InputMethodService() {
     private var badges = false
     private var selectedBadge = 0
     private var caps = true
+    private var capsLocked = false
+    private var lastShiftTapAt = 0L
     private var root: LinearLayout? = null
     private var suggestionsRow: LinearLayout? = null
     private var spellSession: SpellCheckerSession? = null
@@ -207,7 +209,7 @@ class SmartKeyboardService : InputMethodService() {
         } else {
             addRow(panel, listOf("q","w","e","r","t","y","u","i","o","p").map { if (caps) it.uppercase() else it })
             addRow(panel, listOf("a","s","d","f","g","h","j","k","l").map { if (caps) it.uppercase() else it })
-            addActionRow(panel, listOf("⇧" to { caps = !caps; refreshKeyboard(panel) }) +
+            addActionRow(panel, listOf("⇧" to { handleShiftTap() }) +
                 listOf("z","x","c","v","b","n","m").map { letter ->
                     letter to { insert(if (caps) letter.uppercase() else letter) }
                 } +
@@ -226,6 +228,20 @@ class SmartKeyboardService : InputMethodService() {
             root?.let { refreshKeyboard(it) }
         }
         panel.addView(undoHint)
+    }
+
+    private fun handleShiftTap() {
+        val now = android.os.SystemClock.uptimeMillis()
+        if (now - lastShiftTapAt in 1..350) {
+            capsLocked = !capsLocked
+            caps = capsLocked
+            lastShiftTapAt = 0L
+        } else {
+            caps = !caps
+            capsLocked = false
+            lastShiftTapAt = now
+        }
+        root?.let { refreshKeyboard(it) }
     }
 
     private fun addCompactRow(panel: LinearLayout, keys: List<String>) {
@@ -273,7 +289,7 @@ class SmartKeyboardService : InputMethodService() {
         typeface = Typeface.DEFAULT
         setTextColor(Color.WHITE)
         background = GradientDrawable().apply {
-            setColor(if (label == "↵" || label == "?123" || label == "⇧" || label == "Del")
+            setColor(if (label == "↵" || label == "?123" || label == "Del" || (label == "⇧" && caps))
                 Color.rgb(45, 105, 190) else Color.rgb(44, 57, 75))
             cornerRadius = dp(7).toFloat()
         }
