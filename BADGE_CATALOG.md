@@ -62,6 +62,8 @@ The links below are first-party references for identifying the correct current b
 
 - The picker catalogue and explanatory labels are in the app.
 - Final individual sticker image files have **not yet been packaged**.
-- Image insertion is **not yet implemented**; the existing content provider alone does not make the keyboard insert images.
-- The next technical stage is to add the separate artwork files, implement Android rich-content insertion with a safe compatibility fallback, and test it in apps that accept image content.
+- The Android rich-content insertion path is now implemented for receiving fields that explicitly advertise `image/png` support (Android API 25+). It stages a packaged asset in app cache and submits it through `InputConnection.commitContent` with a read-grant flag.
+- The 17 sticker asset filenames are now mapped to their own catalogue entries, but the actual image files have **not yet been packaged**. The picker therefore still reports missing original artwork rather than inserting a substitute.
+- Apps that do not advertise image support are given a clear message; a clipboard/share fallback has not yet been implemented.
+- The next stage is to obtain and package verified artwork, then test insertion in real receiving apps and add a fallback where it can be done reliably.
 - Do not mark this feature complete or release it as working until the image assets and insertion path have both been tested.
