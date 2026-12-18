@@ -104,6 +104,8 @@ def inspect_png(path: Path) -> str | None:
         offset = end
         chunk_index += 1
 
+    if offset != len(data):
+        return "truncated PNG chunk"
     return "missing complete IHDR, IDAT, or IEND chunk"
 
 
