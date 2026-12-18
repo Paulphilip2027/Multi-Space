@@ -99,7 +99,7 @@ class SmartKeyboardService : InputMethodService() {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(4), dp(6), dp(4), dp(7))
-            setBackgroundColor(Color.rgb(18, 27, 42))
+            setBackgroundColor(palette().panel)
         }
         root = panel
         refreshKeyboard(panel)
@@ -332,10 +332,10 @@ class SmartKeyboardService : InputMethodService() {
         isAllCaps = false
         textSize = if (label.length > 2) 15f else 25f
         typeface = Typeface.DEFAULT
-        setTextColor(Color.WHITE)
+        setTextColor(palette().text)
         background = GradientDrawable().apply {
             setColor(if (label == "↵" || label == "?123" || label == "Del" || (label == "⇧" && caps))
-                Color.rgb(45, 105, 190) else Color.rgb(44, 57, 75))
+                palette().accent else palette().key)
             cornerRadius = dp(7).toFloat()
         }
         setPadding(0, 0, 0, 0)
@@ -562,6 +562,17 @@ class SmartKeyboardService : InputMethodService() {
             ic.performEditorAction(action)
         } else {
             ic.commitText("\n", 1)
+        }
+    }
+
+    private data class KeyboardPalette(val panel: Int, val key: Int, val text: Int, val accent: Int)
+
+    private fun palette(): KeyboardPalette {
+        return when (getSharedPreferences("keyboard_preferences", MODE_PRIVATE).getString("theme", "midnight")) {
+            "ocean" -> KeyboardPalette(Color.rgb(8, 32, 55), Color.rgb(22, 91, 137), Color.WHITE, Color.rgb(48, 156, 225))
+            "forest" -> KeyboardPalette(Color.rgb(13, 38, 31), Color.rgb(35, 91, 66), Color.WHITE, Color.rgb(54, 154, 105))
+            "light" -> KeyboardPalette(Color.rgb(232, 238, 245), Color.WHITE, Color.rgb(25, 39, 55), Color.rgb(45, 105, 190))
+            else -> KeyboardPalette(Color.rgb(18, 27, 42), Color.rgb(44, 57, 75), Color.WHITE, Color.rgb(45, 105, 190))
         }
     }
 
