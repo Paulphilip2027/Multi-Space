@@ -36,6 +36,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.PopupWindow
+import android.widget.ScrollView
 import java.util.ArrayDeque
 
 class SmartKeyboardService : InputMethodService() {
@@ -232,13 +233,19 @@ class SmartKeyboardService : InputMethodService() {
                         textSize = 9f
                         setTextColor(Color.rgb(170, 184, 202))
                     })
-                    row.addView(cell, LinearLayout.LayoutParams(0, keyDp(58), 1f).apply {
+                    row.addView(cell, LinearLayout.LayoutParams(0, keyDp(78), 1f).apply {
                         setMargins(dp(3), dp(3), dp(3), dp(3))
                     })
                 }
                 grid.addView(row)
             }
-            panel.addView(grid)
+            val badgeScroll = ScrollView(this).apply {
+                isFillViewport = true
+                addView(grid)
+            }
+            panel.addView(badgeScroll, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+            ))
             panel.addView(tool("These are decorative stickers only — no platform connection or account verification.") {})
             panel.addView(tool("Each sticker will preserve the badge design and proportions shown by its platform.") {})
             panel.addView(tool("Insert selected sticker") {
