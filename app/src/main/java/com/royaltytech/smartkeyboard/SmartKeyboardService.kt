@@ -279,6 +279,35 @@ class SmartKeyboardService : InputMethodService() {
         }
         setPadding(0, 0, 0, 0)
         setOnClickListener { action() }
+        setOnLongClickListener {
+            val alternatives = when (label.lowercase()) {
+                "a" -> listOf("á", "à", "â", "ä", "æ")
+                "e" -> listOf("é", "è", "ê", "ë")
+                "i" -> listOf("í", "ì", "î", "ï")
+                "o" -> listOf("ó", "ò", "ô", "ö", "ø")
+                "u" -> listOf("ú", "ù", "û", "ü")
+                "n" -> listOf("ñ")
+                "c" -> listOf("ç")
+                "y" -> listOf("ý", "ÿ")
+                "." -> listOf("…", "•")
+                "!" -> listOf("¡")
+                "?" -> listOf("¿")
+                "-" -> listOf("—", "–")
+                "'" -> listOf("’", "‘", "“", "”")
+                "\\" -> listOf("|", "¦")
+                "/" -> listOf("\\")
+                "1" -> listOf("¹", "½")
+                "2" -> listOf("²")
+                "3" -> listOf("³", "¾")
+                "0" -> listOf("°")
+                else -> emptyList()
+            }
+            val alternate = alternatives.firstOrNull()
+            if (alternate != null) {
+                insert(if (caps && label.length == 1 && label[0].isLetter()) alternate.uppercase() else alternate)
+                true
+            } else false
+        }
     }
 
     private fun tool(label: String, action: () -> Unit): TextView = TextView(this).apply {
