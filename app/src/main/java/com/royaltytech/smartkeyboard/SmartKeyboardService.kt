@@ -34,6 +34,7 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.PopupWindow
 import java.util.ArrayDeque
 
 class SmartKeyboardService : InputMethodService() {
@@ -328,11 +329,48 @@ class SmartKeyboardService : InputMethodService() {
                 "0" -> listOf("°")
                 else -> emptyList()
             }
-            val alternate = alternatives.firstOrNull()
-            if (alternate != null) {
-                insert(if (caps && label.length == 1 && label[0].isLetter()) alternate.uppercase() else alternate)
+            if (alternatives.isEmpty()) {
+                false
+            } else {
+                val popupRow = LinearLayout(this@SmartKeyboardService).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER
+                    setPadding(dp(3), dp(3), dp(3), dp(3))
+                    background = GradientDrawable().apply {
+                        setColor(Color.rgb(25, 39, 58))
+                        cornerRadius = dp(10).toFloat()
+                        setStroke(dp(1), Color.rgb(91, 132, 180))
+                    }
+                }
+                val popup = PopupWindow(
+                    popupRow,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    dp(54),
+                    true
+                ).apply {
+                    setBackgroundDrawable(GradientDrawable().apply {
+                        setColor(Color.TRANSPARENT)
+                    })
+                    isOutsideTouchable = true
+                    elevation = dp(8).toFloat()
+                }
+                alternatives.forEach { option ->
+                    val shown = if (caps && label.length == 1 && label[0].isLetter()) option.uppercase() else option
+                    popupRow.addView(TextView(this@SmartKeyboardService).apply {
+                        text = shown
+                        textSize = 22f
+                        gravity = Gravity.CENTER
+                        setTextColor(Color.WHITE)
+                        setPadding(dp(8), 0, dp(8), 0)
+                        setOnClickListener {
+                            insert(shown)
+                            popup.dismiss()
+                        }
+                    }, LinearLayout.LayoutParams(dp(48), dp(48)))
+                }
+                popup.showAsDropDown(this, 0, -dp(58))
                 true
-            } else false
+            }
         }
     }
 
