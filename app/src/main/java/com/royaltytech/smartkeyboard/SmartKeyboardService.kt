@@ -180,11 +180,11 @@ class SmartKeyboardService : InputMethodService() {
                 BadgePlatform("Instagram — Meta Verified", Color.rgb(193, 53, 132)),
                 BadgePlatform("TikTok — Verified", Color.rgb(0, 0, 0)),
                 BadgePlatform("YouTube — Verified Channel", Color.rgb(255, 0, 0)),
-                BadgePlatform("WhatsApp — Business Verification", Color.rgb(37, 211, 102)),
+                BadgePlatform("WhatsApp — Meta Verified Business", Color.rgb(37, 211, 102)),
                 BadgePlatform("Snapchat — Snap Star", Color.rgb(255, 252, 0)),
                 BadgePlatform("LinkedIn — Verified", Color.rgb(10, 102, 194)),
                 BadgePlatform("Roblox — Verified Badge", Color.rgb(0, 0, 0)),
-                BadgePlatform("Discord — Verified Server", Color.rgb(88, 101, 242)),
+                BadgePlatform("Discord — Verified Game Server", Color.rgb(88, 101, 242)),
                 BadgePlatform("Pinterest — Verified Merchant", Color.rgb(189, 8, 28)),
                 BadgePlatform("Telegram — Verified Channel / Group / Bot", Color.rgb(38, 165, 228)),
                 BadgePlatform("Twitch — Verified", Color.rgb(145, 70, 255)),
@@ -212,7 +212,7 @@ class SmartKeyboardService : InputMethodService() {
                         setTextColor(platforms[index].accent)
                     })
                     cell.addView(TextView(this@SmartKeyboardService).apply {
-                        text = "Official artwork not yet packaged"
+                        text = "Official asset and reuse permission pending"
                         textSize = 9f
                         setTextColor(Color.rgb(170, 184, 202))
                     })
@@ -223,8 +223,9 @@ class SmartKeyboardService : InputMethodService() {
                 grid.addView(row)
             }
             panel.addView(grid)
-            panel.addView(tool("Artwork is being verified. No substitute badge will be inserted.") {})
-            panel.addView(tool("Badge insertion unavailable until the exact official image is installed.") {})
+            panel.addView(tool("No unofficial or imitation badge artwork will be used.") {})
+            panel.addView(tool("An inserted image cannot verify an account or grant platform status.") {})
+            panel.addView(tool("Badge insertion stays disabled until the exact asset and reuse permission are cleared.") {})
         } else if (symbols) {
             // Full symbol page: compact rows keep the complete layout usable on small phones.
             addCompactRow(panel, listOf("₦","$","€","£","¥","₹","₵","₩","₽","₺"))
