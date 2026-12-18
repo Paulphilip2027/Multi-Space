@@ -25,7 +25,7 @@ def sample_png(color_type=6, include_idat=True):
     data = signature + chunk(b"IHDR", ihdr)
     if include_idat:
         # A compressed scanline is enough for the structural validator.
-        data += chunk(b"IDAT", zlib.compress(b"\\x00" + b"\\x00" * (32 * (4 if color_type == 6 else 3))))
+        data += chunk(b"IDAT", zlib.compress(b"\x00" + b"\x00" * (32 * (4 if color_type == 6 else 3))))
     return data + chunk(b"IEND", b"")
 
 
@@ -42,8 +42,8 @@ class PngValidatorTests(unittest.TestCase):
     def test_accepts_transparency_chunk(self):
         ihdr = struct.pack(">IIBBBBB", 32, 32, 8, 2, 0, 0, 0)
         data = validator.PNG_SIGNATURE + chunk(b"IHDR", ihdr)
-        data += chunk(b"tRNS", b"\\x00\\x00\\x00\\x00\\x00\\x00")
-        data += chunk(b"IDAT", zlib.compress(b"\\x00" + b"\\x00" * (32 * 3)))
+        data += chunk(b"tRNS", b"\x00\x00\x00\x00\x00\x00")
+        data += chunk(b"IDAT", zlib.compress(b"\x00" + b"\x00" * (32 * 3)))
         data += chunk(b"IEND", b"")
         self.assertIsNone(self.inspect(data))
 
