@@ -151,14 +151,14 @@ class SmartKeyboardService : InputMethodService() {
                     LinearLayout.LayoutParams(0, dp(38), 1f))
             }
             panel.addView(categoryRow)
-            categorySets[emojiCategory.coerceIn(categorySets.indices)].chunked(8).forEach { group ->
+            categorySets[emojiCategory.coerceIn(categorySets.indices)].chunked(10).forEach { group ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
                 group.forEach { emoji ->
                     row.addView(key(emoji) { insert(emoji) }, LinearLayout.LayoutParams(0, dp(42), 1f).apply {
                         setMargins(dp(2), dp(2), dp(2), dp(2))
                     })
                 }
-                repeat(8 - group.size) {
+                repeat(10 - group.size) {
                     row.addView(View(this), LinearLayout.LayoutParams(0, dp(42), 1f))
                 }
                 panel.addView(row)
