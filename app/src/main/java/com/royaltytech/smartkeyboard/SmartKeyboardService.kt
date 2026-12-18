@@ -189,10 +189,14 @@ class SmartKeyboardService : InputMethodService() {
             panel.addView(tool("Artwork is being verified. No substitute badge will be inserted.") {})
             panel.addView(tool("Badge insertion unavailable until the exact official image is installed.") {})
         } else if (symbols) {
-            addRow(panel, listOf("₦","$","€","£","¥","₹","₵","₩","₽","₺"))
-            addRow(panel, listOf("₫","₱","฿","₪","₴","₡","₲","₭","₮","₼"))
-            addRow(panel, listOf("+","-","×","÷","=","%","#","@","&","*"))
-            addRow(panel, listOf("!","?","(",")","[","]","{","}",":",";"))
+            // Full symbol page: compact rows keep the complete layout usable on small phones.
+            addCompactRow(panel, listOf("₦","$","€","£","¥","₹","₵","₩","₽","₺"))
+            addCompactRow(panel, listOf("₫","₱","฿","₪","₴","₡","₲","₭","₮","₼"))
+            addCompactRow(panel, listOf("+","−","×","÷","=","%","≠","±","√","∞"))
+            addCompactRow(panel, listOf("@","#","&","*","_","\\","/","|","~","^"))
+            addCompactRow(panel, listOf("!","?",".",",",":",";","'","\\\"","…","—"))
+            addCompactRow(panel, listOf("(",")","[","]","{","}","<",">","©","®"))
+            addCompactRow(panel, listOf("™","°","•","·","§","¶","¿","¡","¤","‰"))
             addActionRow(panel, listOf(
                 "ABC" to { symbols = false; refreshKeyboard(panel) },
                 "⌫" to { deleteBackward() },
