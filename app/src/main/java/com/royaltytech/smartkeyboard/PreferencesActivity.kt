@@ -87,6 +87,39 @@ class PreferencesActivity : Activity() {
             setPadding(0, dp(7), 0, dp(4))
         })
         root.addView(TextView(this).apply {
+            text = "Keyboard size"
+            textSize = 20f
+            setTextColor(Color.WHITE)
+            setPadding(0, dp(22), 0, dp(8))
+        })
+        val currentSize = prefs.getString("key_height", "standard") ?: "standard"
+        listOf("compact" to "Compact", "standard" to "Standard", "tall" to "Tall").forEach { (value, label) ->
+            val selected = currentSize == value
+            root.addView(Button(this).apply {
+                text = (if (selected) "✓  " else "") + label
+                isAllCaps = false
+                textSize = 15f
+                setTextColor(Color.WHITE)
+                background = GradientDrawable().apply {
+                    setColor(if (selected) Color.rgb(40, 76, 112) else Color.rgb(35, 48, 65))
+                    cornerRadius = dp(10).toFloat()
+                    setStroke(dp(if (selected) 2 else 1), if (selected) Color.rgb(67, 156, 255) else Color.rgb(105, 122, 142))
+                }
+                setOnClickListener {
+                    prefs.edit().putString("key_height", value).apply()
+                    render()
+                }
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(48)).apply {
+                bottomMargin = dp(7)
+            })
+        }
+        root.addView(TextView(this).apply {
+            text = "Compact fits more comfortably on smaller screens; Tall gives larger keys. The setting is saved on this device."
+            textSize = 13f
+            setTextColor(Color.LTGRAY)
+            setPadding(0, dp(3), 0, dp(5))
+        })
+        root.addView(TextView(this).apply {
             text = "More personalisation"
             textSize = 20f
             setTextColor(Color.WHITE)
