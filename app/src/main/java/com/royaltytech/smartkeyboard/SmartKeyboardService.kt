@@ -40,6 +40,8 @@ import java.util.ArrayDeque
 class SmartKeyboardService : InputMethodService() {
     private var symbols = false
     private var badges = false
+    private var emojiMode = false
+    private var emojiCategory = 0
     private var selectedBadge = 0
     private var caps = true
     private var capsLocked = false
@@ -110,11 +112,11 @@ class SmartKeyboardService : InputMethodService() {
             gravity = Gravity.CENTER_VERTICAL
             orientation = LinearLayout.HORIZONTAL
         }
-        toolbar.addView(tool("☺") { insert("😊") })
+        toolbar.addView(tool("☺ Emoji") { emojiMode = !emojiMode; symbols = false; badges = false; refreshKeyboard(panel) })
         toolbar.addView(tool("↶ Undo") { undoDelete() })
         toolbar.addView(tool("Del →") { deleteForward() })
-        toolbar.addView(tool("₦  $  €") { symbols = !symbols; badges = false; refreshKeyboard(panel) })
-        toolbar.addView(tool("✓ Badge") { badges = !badges; symbols = false; refreshKeyboard(panel) })
+        toolbar.addView(tool("₦  $  €") { symbols = !symbols; badges = false; emojiMode = false; refreshKeyboard(panel) })
+        toolbar.addView(tool("✓ Badge") { badges = !badges; symbols = false; emojiMode = false; refreshKeyboard(panel) })
         toolbar.addView(tool("🎙 Voice") { startVoiceTyping() })
         toolbar.addView(tool("⚙") {
             try {
@@ -129,12 +131,44 @@ class SmartKeyboardService : InputMethodService() {
 
         // Keep a dedicated 0–9 number row visible on the normal typing layout.
         // The compact punctuation row gives quick access without opening symbols.
-        if (!badges && !symbols) {
+        if (!badges && !symbols && !emojiMode) {
             addCompactRow(panel, listOf("1","2","3","4","5","6","7","8","9","0"))
             addCompactRow(panel, listOf("!","?",",",".","'",":",";","-","(",")"))
         }
 
-        if (badges) {
+        if (emojiMode) {
+            val categorySets = listOf(
+                listOf("😀","😃","😄","😁","😆","😅","😂","🤣","😊","😇","🙂","🙃","😉","😍","🥰","😘","😋","😎","🤩","🥳","😭","😢","😡","🤔","🤗","😴","🥺","😱","🤯","🤝"),
+                listOf("👋","🤚","🖐️","✋","🖖","👌","🤌","🤏","✌️","🤞","🫰","🤟","🤘","🤙","👈","👉","👆","👇","☝️","✊","👊","🤛","🤜","👏","🙌","👐","🤲","🙏","💪","🫶"),
+                listOf("❤️","🧡","💛","💚","💙","💜","🖤","🤍","🤎","💔","❣️","💕","💞","💓","💗","💖","💘","💝","💟","♥️"),
+                listOf("🐶","🐱","🐭","🐹","🐰","🦊","🐻","🐼","🐨","🐯","🦁","🐸","🐵","🐧","🐦","🦋","🌹","🌻","🌴","🌳","🍀","🌍","🌞","🌙","⭐","🌈","☁️","🔥","🌊","🌸"),
+                listOf("⚽","🏀","🏈","🎾","🏆","🎮","🎵","🎧","🎤","🎬","📷","📱","💻","⌚","🚗","✈️","🚀","🏠","📚","✏️","💰","💳","🎁","🎂","🍕","🍔","☕","🥤","🛍️","💯")
+            )
+            val categoryNames = listOf("Faces", "Hands", "Hearts", "Nature", "Objects")
+            val categoryRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+            categoryNames.forEachIndexed { index, name ->
+                categoryRow.addView(tool(name) { emojiCategory = index; refreshKeyboard(panel) },
+                    LinearLayout.LayoutParams(0, dp(38), 1f))
+            }
+            panel.addView(categoryRow)
+            categorySets[emojiCategory.coerceIn(categorySets.indices)].chunked(8).forEach { group ->
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+                group.forEach { emoji ->
+                    row.addView(key(emoji) { insert(emoji) }, LinearLayout.LayoutParams(0, dp(42), 1f).apply {
+                        setMargins(dp(2), dp(2), dp(2), dp(2))
+                    })
+                }
+                repeat(8 - group.size) {
+                    row.addView(View(this), LinearLayout.LayoutParams(0, dp(42), 1f))
+                }
+                panel.addView(row)
+            }
+            addActionRow(panel, listOf(
+                "ABC" to { emojiMode = false; refreshKeyboard(panel) },
+                "⌫" to { deleteBackward() },
+                "Space" to { insert(" ") }
+            ))
+        } else if (badges) {
             // Only real, individually named platform variants are listed.
             // Artwork remains unavailable until a first-party asset is packaged.
             val platforms = listOf(
