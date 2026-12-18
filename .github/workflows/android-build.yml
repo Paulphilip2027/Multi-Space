@@ -12,11 +12,19 @@ permissions:
 
 jobs:
   build:
-    name: Build Smart Keyboard debug APK
+    name: Validate assets and build Android APK
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Test badge PNG validator
+        run: python3 -m unittest discover -s tools -p 'test_*.py' -v
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
