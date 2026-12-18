@@ -124,6 +124,13 @@ class SmartKeyboardService : InputMethodService() {
         suggestionsRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         panel.addView(suggestionsRow)
 
+        // Keep a dedicated 0–9 number row visible on the normal typing layout.
+        // The compact punctuation row gives quick access without opening symbols.
+        if (!badges && !symbols) {
+            addCompactRow(panel, listOf("1","2","3","4","5","6","7","8","9","0"))
+            addCompactRow(panel, listOf("!","?",",",".","'",":",";","-","(",")"))
+        }
+
         if (badges) {
             // Only real, individually named platform variants are listed.
             // Artwork remains unavailable until a first-party asset is packaged.
@@ -215,6 +222,19 @@ class SmartKeyboardService : InputMethodService() {
             root?.let { refreshKeyboard(it) }
         }
         panel.addView(undoHint)
+    }
+
+    private fun addCompactRow(panel: LinearLayout, keys: List<String>) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        keys.forEach { label ->
+            row.addView(key(label) { insert(label) }, LinearLayout.LayoutParams(0, dp(38), 1f).apply {
+                setMargins(dp(2), dp(2), dp(2), dp(2))
+            })
+        }
+        panel.addView(row)
     }
 
     private fun addRow(panel: LinearLayout, keys: List<String>) {
