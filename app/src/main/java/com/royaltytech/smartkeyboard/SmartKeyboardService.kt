@@ -181,7 +181,7 @@ class SmartKeyboardService : InputMethodService() {
             panel.addView(grid)
             panel.addView(tool("Artwork is being verified. No substitute badge will be inserted.") {})
             panel.addView(tool("Badge insertion unavailable until the exact official image is installed.") {})
-        }        } else if (symbols) {
+        } else if (symbols) {
             addRow(panel, listOf("₦","$","€","£","¥","₹","₵","₩","₽","₺"))
             addRow(panel, listOf("₫","₱","฿","₪","₴","₡","₲","₭","₮","₼"))
             addRow(panel, listOf("+","-","×","÷","=","%","#","@","&","*"))
