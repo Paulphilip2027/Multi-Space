@@ -137,7 +137,11 @@ class PreferencesActivity : Activity() {
             setTextColor(Color.rgb(165, 180, 198))
             setPadding(0, dp(26), 0, 0)
         })
-        setContentView(root)
+        // Keep every setting reachable on short screens and with larger display scaling.
+        setContentView(android.widget.ScrollView(this).apply {
+            isFillViewport = true
+            addView(root)
+        })
     }
 
     private data class Theme(val name: String, val id: String, val panel: Int, val key: Int, val text: Int)
