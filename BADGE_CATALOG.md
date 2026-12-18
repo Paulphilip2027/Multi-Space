@@ -58,6 +58,10 @@ The links below are first-party references for identifying the correct current b
 8. On Android 9+, insert through the receiving app's supported rich-image input; if the field does not accept image content, show a clear explanation. Add a clipboard/share fallback only after its permission and compatibility behaviour is implemented and tested.
 9. Make clear in the picker that these are decorative stickers and do not confer verification.
 
+## Asset validation
+
+After all 17 original PNG files have been added to `app/src/main/assets/badges/`, run `python3 tools/verify_badge_assets.py` from the repository root. The checker verifies the expected filenames, PNG structure, sensible dimensions, and an alpha/transparency channel. It does **not** prove that the artwork is authentic or visually accurate; compare every file against its cited source before release.
+
 ## Current implementation status
 
 - The picker catalogue, explanatory labels, and proportional local-image preview loader are in the app.
