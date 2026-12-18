@@ -29,7 +29,7 @@ The links below are first-party references for identifying the correct current b
 | YouTube — Verified Channel | [YouTube channel verification](https://support.google.com/youtube/answer/3046484) |
 | Snapchat — Snap Star | [Snap Star explanation](https://help.snapchat.com/hc/en-us/articles/7012369735316-What-is-a-Snap-Star) |
 | LinkedIn — Verified | [LinkedIn verification programme](https://news.linkedin.com/) |
-| Roblox — Verified Badge | [Roblox Verified Badge FAQ](https://en.help.roblox.com/hc/en-us/articles/7997207259156-Verified-Badge-FAQ) |
+| Roblox — Verified Badge | [Roblox Verified Badge FAQ](https://en.help.roblox.com/hc/en-us/articles/7997207259156-Verified-Badge-FAQ) · [official badge image](https://en.help.roblox.com/hc/article_attachments/41933934939156) |
 | Discord — Verified Game Server | [Discord Verified Server FAQ](https://support.discord.com/hc/en-us/articles/360001107231-Discord-Verified-Server-Program-FAQ) |
 | Pinterest — Verified Merchant | [Pinterest Help](https://help.pinterest.com/) |
 | Telegram — Verified Channel / Group / Bot | [Telegram verification guidelines](https://telegram.org/verify) |
@@ -60,7 +60,8 @@ The links below are first-party references for identifying the correct current b
 
 ## Current implementation status
 
-- The picker catalogue and explanatory labels are in the app.
+- The picker catalogue, explanatory labels, and proportional local-image preview loader are in the app.
+- Official visual references have been checked for Roblox, Meta Verified, TikTok, and YouTube. The Meta page exposes a standalone badge SVG; Roblox's help page exposes its badge image directly. These are reference discoveries, not yet packaged assets.
 - Final individual sticker image files have **not yet been packaged**.
 - The Android rich-content insertion path is now implemented for receiving fields that explicitly advertise `image/png` support (Android API 25+). It stages a packaged asset in app cache and submits it through `InputConnection.commitContent` with a read-grant flag.
 - The 17 sticker asset filenames are now mapped to their own catalogue entries, but the actual image files have **not yet been packaged**. The picker therefore still reports missing original artwork rather than inserting a substitute.
