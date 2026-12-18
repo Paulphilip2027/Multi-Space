@@ -55,7 +55,7 @@ The links below are first-party references for identifying the correct current b
 5. Show the platform and variant name beside its own preview.
 6. Insert the matching image only; never substitute a different platform's art.
 7. Check transparent pixels and inspect the sticker in the picker and after insertion.
-8. Support Android 9+ and provide a fallback when a receiving app does not accept rich image content.
+8. On Android 9+, insert through the receiving app's supported rich-image input; if the field does not accept image content, show a clear explanation. Add a clipboard/share fallback only after its permission and compatibility behaviour is implemented and tested.
 9. Make clear in the picker that these are decorative stickers and do not confer verification.
 
 ## Current implementation status
@@ -66,5 +66,6 @@ The links below are first-party references for identifying the correct current b
 - The Android rich-content insertion path is now implemented for receiving fields that explicitly advertise `image/png` support (Android API 25+). It stages a packaged asset in app cache and submits it through `InputConnection.commitContent` with a read-grant flag.
 - The 17 sticker asset filenames are now mapped to their own catalogue entries, but the actual image files have **not yet been packaged**. The picker therefore still reports missing original artwork rather than inserting a substitute.
 - Apps that do not advertise image support are given a clear message; a clipboard/share fallback has not yet been implemented.
+- The picker currently displays an artwork-pending state for each missing asset and does not silently substitute a generic icon.
 - The next stage is to obtain and package verified artwork, then test insertion in real receiving apps and add a fallback where it can be done reliably.
 - Do not mark this feature complete or release it as working until the image assets and insertion path have both been tested.
