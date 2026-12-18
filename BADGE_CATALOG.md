@@ -1,51 +1,45 @@
-# Verification badge catalogue and asset acceptance rules
+# Verification badge artwork — first-stage source audit
 
-Last reviewed: 2026-12-17
+Last checked: 2026-12-18
 
-This catalogue is the source-of-truth checklist for the keyboard badge picker. A platform name or a similar-looking symbol is not sufficient: every selectable entry must use its platform's actual badge artwork, with a transparent export and no added frame, glow, background, or decoration.
+This file records what the first-party sources actually establish. A help-page screenshot or an example profile is **not** automatically a downloadable, reusable badge asset. Nothing is marked ready for the APK unless the exact image is available, its transparent pixels can be checked, and its use in a third-party keyboard/sticker product is permitted.
 
-## Confirmed platform badge variants
+## Source audit
 
-| Picker label | What the mark represents | Official reference | Artwork status |
+| Picker entry | First-party source and confirmed meaning | Artwork finding | Release decision |
 |---|---|---|---|
-| X — Blue Check | Eligible active X Premium / X Subscription account; not proof of identity | https://help.x.com/en/rules-and-policies/profile-labels | Source confirmed; exact asset not packaged |
-| X — Gold Check | Official organization through Premium Business | https://help.x.com/en/rules-and-policies/profile-labels | Source confirmed; exact asset not packaged |
-| X — Grey Check | Government or multilateral organization / official | https://help.x.com/en/using-x/grey-checkmark | Source confirmed; exact asset not packaged |
-| Facebook — Facebook Verified | Free selfie-verified personal profile badge (availability is phased) | https://about.fb.com/news/2026/07/introducing-facebook-verified/ | Source confirmed; exact asset not packaged |
-| Facebook — Meta Verified | Meta Verified profile badge for eligible creators/businesses | https://www.meta.com/meta-verified/ | Source confirmed; exact asset not packaged |
-| Instagram — Meta Verified | Meta Verified profile badge | https://www.meta.com/meta-verified/ | Source confirmed; exact asset not packaged |
-| TikTok — Verified | Platform-applied blue verification check | https://newsroom.tiktok.com/ | Official programme reference identified; exact asset not packaged |
-| YouTube — Verified channel | Channel verification badge | https://support.google.com/youtube/answer/3046484 | Official help reference identified; exact asset not packaged |
-| Snapchat — Snap Star | Public figure / creator verification; not Snapchat+ subscriber star | https://help.snapchat.com/ | Official help reference identified; exact asset not packaged |
-| LinkedIn — Verified | Profile verification indicator | https://news.linkedin.com/ | Official programme reference identified; exact asset not packaged |
-| Roblox — Verified Badge | Notable and authentic creator, developer, group or figure | https://en.help.roblox.com/hc/en-us/articles/7997207259156-Verified-Badge-FAQ | Source confirmed; exact asset not packaged |
-| Discord — Verified Server | Official verified server indicator; Partner status is separate | https://support.discord.com/ | Official help reference identified; exact asset not packaged |
-| Pinterest — Verified Merchant | Merchant verification mark; Recommended Merchant is a separate programme | https://help.pinterest.com/ | Official help reference identified; exact asset not packaged |
-| Telegram — Verified channel/group/bot | Verification applies to official channels, groups and bots, not personal user profiles | https://telegram.org/faq | Official programme reference identified; exact asset not packaged |
-| Twitch — Verified | Twitch verified user indicator | https://help.twitch.tv/ | Official programme reference identified; exact asset not packaged |
-| Kick — Verified | Kick verified streamer indicator | https://help.kick.com/ | Official programme reference identified; exact asset not packaged |
+| X — Blue Check | [X profile labels](https://help.x.com/en/rules-and-policies/profile-labels): active Premium / eligible subscription indicator; not necessarily identity verification. | Official page shows an example profile image, not a standalone transparent badge file. | Not packaged; obtain approved standalone asset/use permission. |
+| X — Gold Check | [X profile labels](https://help.x.com/en/rules-and-policies/profile-labels): official organization through Premium Business. | Official page shows an example image, not a standalone transparent badge file. | Not packaged; obtain approved standalone asset/use permission. |
+| X — Grey Check | [X grey checkmark](https://help.x.com/en/using-x/grey-checkmark): government or multilateral organization / official. | Official page shows an example profile image, not a standalone transparent badge file. | Not packaged; obtain approved standalone asset/use permission. |
+| Facebook — Facebook Verified | [Meta announcement](https://about.fb.com/news/2026/07/introducing-facebook-verified/): free selfie-based personal-profile verification, phased availability; not for Pages or ProMode accounts. | Official article describes the badge and shows product examples; no standalone transparent export located. | Not packaged; exact asset/use permission still needed. |
+| Facebook — Meta Verified | [Meta Verified](https://www.meta.com/meta-verified/): subscription verification for eligible creator/business profiles. | Meta page exposes a badge-icon image, but a standalone official image does not by itself grant third-party redistribution rights. | Candidate reference only; permission/reuse terms must be confirmed. |
+| Instagram — Meta Verified | [Meta Verified](https://www.meta.com/meta-verified/): eligible verified creator/business profile badge. | Same Meta badge family as above; no separate Instagram-specific transparent asset confirmed. | Candidate reference only; permission/reuse terms must be confirmed. |
+| WhatsApp — Meta Verified Business | [Meta Verified for businesses](https://business.facebook.com/business/tools/meta-verified-for-business): subscribed WhatsApp business assets can display a verified badge in the business profile, chat header and channel. | Official page describes where the badge appears; no standalone transparent badge export located. | Not packaged; exact asset/use permission still needed. |
+| TikTok — Verified | [TikTok Newsroom](https://newsroom.tiktok.com/how-to-tell-if-an-account-is-verified-on-tiktok): blue check beside the account name; TikTok applies it. | Programme explanation found; no authorized standalone transparent asset confirmed. | Not packaged. |
+| YouTube — Verified channel | [YouTube Help](https://support.google.com/youtube/answer/3046484): check beside a verified channel name. | Help page uses UI examples; no authorized standalone transparent asset confirmed. | Not packaged. |
+| Snapchat — Snap Star | [Snapchat Support](https://help.snapchat.com/hc/en-us/articles/7012369735316-What-is-a-Snap-Star): Snap Star is indicated by a star. Snapchat+ subscriber star is a different label. | Official description confirms the star distinction; no standalone transparent Snap Star asset confirmed. | Not packaged; do not substitute the Snapchat+ star. |
+| LinkedIn — Verified | [Verified on LinkedIn branding guidelines](https://learn.microsoft.com/en-us/linkedin/consumer/integrations/verified-on-linkedin/branding-ux-guidelines): visual assets must be used as provided; the guidelines prohibit unauthorized reproduction or modified/custom marks and are for API partner integrations. | An official partner asset kit is referenced, but this project is not confirmed as an authorized LinkedIn API partner. | Excluded from distributable artwork unless LinkedIn authorizes this use. |
+| Roblox — Verified Badge | [Roblox Verified Badge FAQ](https://en.help.roblox.com/hc/en-us/articles/7997207259156-Verified-Badge-FAQ): Roblox grants the mark to eligible notable/authentic creators, developers, groups and figures. | The help article embeds an official image attachment. Roblox also warns that selling or spoofing the badge can cause loss of eligibility. | Reference only; do not package for message insertion without Roblox permission. |
+| Discord — Verified Server | [Discord Verified Server FAQ](https://support.discord.com/hc/en-us/articles/360001107231-Discord-Verified-Server-Program-FAQ): current programme is for eligible game servers; the former broader programme has been discontinued. | Official support articles show badge examples, not a standalone reusable asset. | Not packaged; label must say game-server badge only. |
+| Pinterest — Verified Merchant | [Pinterest Help](https://help.pinterest.com/): programme reference identified, but a current first-party standalone badge asset and reuse terms have not been confirmed. | Exact current transparent asset not confirmed. | Not packaged. |
+| Telegram — Verified channel/group/bot | [Telegram verification guidelines](https://telegram.org/verify): verification applies to official channels, groups and bots, not personal user accounts. | Programme reference found; no authorized standalone transparent asset confirmed. | Not packaged. |
+| Twitch — Verified | [Twitch Help](https://help.twitch.tv/): programme reference identified; exact current first-party asset and reuse terms not confirmed. | No standalone transparent asset confirmed. | Not packaged. |
+| Kick — Verified | [Kick Help](https://help.kick.com/): programme reference identified; exact current first-party asset and reuse terms not confirmed. | No standalone transparent asset confirmed. | Not packaged. |
 
-## Explicit exclusions / do not mislabel
+## Non-negotiable artwork checks
 
-- X affiliation badge: an organization profile image used to show affiliation, not a fourth checkmark colour.
-- Snapchat+ star: subscriber indicator, not Snap Star verification.
-- Discord Partner mark: partnership status, not Verified Server status.
-- Pinterest Recommended Merchant star: separate from Verified Merchant.
-- Roblox Talent Hub identity-verification mark: separate from the public Verified Badge.
-- A platform logo, generic blue tick, emoji, or hand-drawn approximation is not an acceptable replacement for official badge artwork.
-- Spotify and Reddit are not included as selectable verified-badge entries until a current first-party source and exact current badge artwork are confirmed.
+- Use only the exact, current platform artwork supplied for permitted third-party use.
+- Preserve the source artwork's original silhouette, colours, proportions and transparent pixels. No redraws, recolouring, borders, shadows, glows, cards or extra background colours.
+- Do not turn a platform's UI screenshot into a fake standalone badge.
+- Do not use a platform logo, generic checkmark, emoji or approximation as a substitute.
+- Keep every platform and every distinct variant separately labelled and separately stored.
+- A sticker/image in this keyboard must never be presented as proof that the sender or any account is verified. A keyboard cannot grant, transfer or confirm platform verification.
+- If a platform's terms do not permit this use, keep that entry as an informational reference only and do not enable insertion.
 
-## Implementation acceptance checklist
+## Stage-one status
 
-For each row to become selectable in the production picker:
+The official source audit is underway. Several official pages and visual references have been located, including the Meta badge-icon reference and Roblox's embedded image. However, a page showing an image is not the same as permission to redistribute it in a third-party keyboard. The current repository still contains **no approved final badge artwork**. The picker must remain clearly marked as incomplete until those checks pass.
 
-1. Obtain the current badge artwork from a first-party platform source or an authorized official asset package.
-2. Preserve its exact silhouette, internal mark, colours, and proportions. Do not redraw from memory or substitute a Unicode character.
-3. Store the asset locally in the app so the picker works offline.
-4. Export only the badge pixels on transparency. No outer card, square, border, shadow, or glow.
-5. Show the exact platform + variant label in the picker.
-6. Insert/share the corresponding asset for the selected row (never reuse another row's asset).
-7. Verify the PNG alpha channel and inspect the rendered output at picker and inserted sizes.
-8. Keep Android 9+ compatibility; use a fallback where platform APIs require a newer Android version.
+## Stage-two gate
 
-**Current release gate:** the existing generic Canvas-drawn badge previews are prototypes only. They must not be represented as exact official platform badges or shipped as final selectable badge artwork. The badge feature is not complete until the artwork and insertion checks above pass.
+After the artwork is cleared and packaged, integrate each file as an individual image, connect the correct picker entry to the matching image, support Android 9+ insertion with a safe fallback for older Android versions, and inspect the original image at both picker and inserted sizes. Do not mark the feature complete until those tests pass.
