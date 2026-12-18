@@ -148,18 +148,18 @@ class SmartKeyboardService : InputMethodService() {
             val categoryRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
             categoryNames.forEachIndexed { index, name ->
                 categoryRow.addView(tool(name) { emojiCategory = index; refreshKeyboard(panel) },
-                    LinearLayout.LayoutParams(0, dp(38), 1f))
+                    LinearLayout.LayoutParams(0, keyDp(38), 1f))
             }
             panel.addView(categoryRow)
             categorySets[emojiCategory.coerceIn(categorySets.indices)].chunked(10).forEach { group ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
                 group.forEach { emoji ->
-                    row.addView(key(emoji) { insert(emoji) }, LinearLayout.LayoutParams(0, dp(42), 1f).apply {
+                    row.addView(key(emoji) { insert(emoji) }, LinearLayout.LayoutParams(0, keyDp(42), 1f).apply {
                         setMargins(dp(2), dp(2), dp(2), dp(2))
                     })
                 }
                 repeat(10 - group.size) {
-                    row.addView(View(this), LinearLayout.LayoutParams(0, dp(42), 1f))
+                    row.addView(View(this), LinearLayout.LayoutParams(0, keyDp(42), 1f))
                 }
                 panel.addView(row)
             }
@@ -216,7 +216,7 @@ class SmartKeyboardService : InputMethodService() {
                         textSize = 9f
                         setTextColor(Color.rgb(170, 184, 202))
                     })
-                    row.addView(cell, LinearLayout.LayoutParams(0, dp(58), 1f).apply {
+                    row.addView(cell, LinearLayout.LayoutParams(0, keyDp(58), 1f).apply {
                         setMargins(dp(3), dp(3), dp(3), dp(3))
                     })
                 }
@@ -295,7 +295,7 @@ class SmartKeyboardService : InputMethodService() {
             gravity = Gravity.CENTER
         }
         keys.forEach { label ->
-            row.addView(key(label) { insert(label) }, LinearLayout.LayoutParams(0, dp(38), 1f).apply {
+            row.addView(key(label) { insert(label) }, LinearLayout.LayoutParams(0, keyDp(38), 1f).apply {
                 setMargins(dp(2), dp(2), dp(2), dp(2))
             })
         }
@@ -308,7 +308,7 @@ class SmartKeyboardService : InputMethodService() {
             gravity = Gravity.CENTER
         }
         keys.forEach { label ->
-            row.addView(key(label) { insert(label) }, LinearLayout.LayoutParams(0, dp(58), 1f).apply {
+            row.addView(key(label) { insert(label) }, LinearLayout.LayoutParams(0, keyDp(58), 1f).apply {
                 setMargins(dp(2), dp(3), dp(2), dp(3))
             })
         }
@@ -319,7 +319,7 @@ class SmartKeyboardService : InputMethodService() {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         keys.forEach { pair ->
             row.addView(key(pair.first, pair.second), LinearLayout.LayoutParams(
-                0, dp(58), if (pair.first == "Space" || pair.first == "English") 2f else 1f
+                0, keyDp(58), if (pair.first == "Space" || pair.first == "English") 2f else 1f
             ).apply { setMargins(dp(2), dp(3), dp(2), dp(3)) })
         }
         panel.addView(row)
@@ -407,7 +407,7 @@ class SmartKeyboardService : InputMethodService() {
                         }
                     }, LinearLayout.LayoutParams(dp(48), dp(48)))
                 }
-                popup.showAsDropDown(this, 0, -dp(58))
+                popup.showAsDropDown(this, 0, -keyDp(58))
                 true
             }
         }
@@ -579,6 +579,17 @@ class SmartKeyboardService : InputMethodService() {
             "light" -> KeyboardPalette(Color.rgb(232, 238, 245), Color.WHITE, Color.rgb(25, 39, 55), Color.rgb(45, 105, 190))
             else -> KeyboardPalette(Color.rgb(18, 27, 42), Color.rgb(44, 57, 75), Color.WHITE, Color.rgb(45, 105, 190))
         }
+    }
+
+    private fun keyDp(base: Int): Int {
+        val size = getSharedPreferences("keyboard_preferences", MODE_PRIVATE)
+            .getString("key_height", "standard")
+        val factor = when (size) {
+            "compact" -> 0.88f
+            "tall" -> 1.12f
+            else -> 1.0f
+        }
+        return dp((base * factor).toInt())
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
