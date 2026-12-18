@@ -62,6 +62,30 @@ class PreferencesActivity : Activity() {
                 bottomMargin = dp(10)
             })
         }
+        val hapticsEnabled = prefs.getBoolean("key_haptics", false)
+        val hapticButton = Button(this).apply {
+            text = if (hapticsEnabled) "Key vibration: ON" else "Key vibration: OFF"
+            isAllCaps = false
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(40, 76, 112))
+                cornerRadius = dp(12).toFloat()
+            }
+            setOnClickListener {
+                prefs.edit().putBoolean("key_haptics", !hapticsEnabled).apply()
+                render()
+            }
+        }
+        root.addView(hapticButton, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(54)).apply {
+            topMargin = dp(18)
+        })
+        root.addView(TextView(this).apply {
+            text = "Vibration is off by default. Turn it on if you want a small tactile response when pressing keys. Your choice is saved on this device."
+            textSize = 13f
+            setTextColor(Color.LTGRAY)
+            setPadding(0, dp(7), 0, dp(4))
+        })
         root.addView(TextView(this).apply {
             text = "More personalisation"
             textSize = 20f
