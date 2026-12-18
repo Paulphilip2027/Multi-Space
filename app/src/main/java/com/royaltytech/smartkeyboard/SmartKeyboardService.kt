@@ -339,7 +339,12 @@ class SmartKeyboardService : InputMethodService() {
             cornerRadius = dp(7).toFloat()
         }
         setPadding(0, 0, 0, 0)
-        setOnClickListener { action() }
+        setOnClickListener {
+            if (getSharedPreferences("keyboard_preferences", MODE_PRIVATE).getBoolean("key_haptics", false)) {
+                performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            }
+            action()
+        }
         setOnLongClickListener {
             val alternatives = when (label.lowercase()) {
                 "a" -> listOf("á", "à", "â", "ä", "æ")
