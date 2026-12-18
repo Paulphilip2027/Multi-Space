@@ -32,6 +32,7 @@ import android.view.textservice.TextServicesManager
 import java.util.Locale
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.PopupWindow
@@ -205,6 +206,21 @@ class SmartKeyboardService : InputMethodService() {
                         })
                         setOnClickListener { selectedBadge = index; refreshKeyboard(panel) }
                     }
+                    val preview = ImageView(this@SmartKeyboardService).apply {
+                        scaleType = ImageView.ScaleType.FIT_CENTER
+                        adjustViewBounds = true
+                        setBackgroundColor(Color.TRANSPARENT)
+                        try {
+                            assets.open("badges/${platforms[index].assetFileName}").use { stream ->
+                                setImageDrawable(android.graphics.drawable.Drawable.createFromStream(stream, null))
+                            }
+                        } catch (_: Exception) {
+                            contentDescription = "Original badge artwork not packaged yet"
+                        }
+                    }
+                    cell.addView(preview, LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, dp(28)
+                    ))
                     cell.addView(TextView(this@SmartKeyboardService).apply {
                         text = platforms[index].name
                         textSize = 11f
@@ -212,7 +228,7 @@ class SmartKeyboardService : InputMethodService() {
                         setTextColor(platforms[index].accent)
                     })
                     cell.addView(TextView(this@SmartKeyboardService).apply {
-                        text = "Decorative sticker artwork pending"
+                        text = if (preview.drawable == null) "Original artwork pending" else "Select to insert sticker"
                         textSize = 9f
                         setTextColor(Color.rgb(170, 184, 202))
                     })
