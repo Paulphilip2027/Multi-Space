@@ -212,7 +212,7 @@ class SmartKeyboardService : InputMethodService() {
                         setTextColor(platforms[index].accent)
                     })
                     cell.addView(TextView(this@SmartKeyboardService).apply {
-                        text = "Official asset and reuse permission pending"
+                        text = "Decorative sticker artwork pending"
                         textSize = 9f
                         setTextColor(Color.rgb(170, 184, 202))
                     })
@@ -223,9 +223,9 @@ class SmartKeyboardService : InputMethodService() {
                 grid.addView(row)
             }
             panel.addView(grid)
-            panel.addView(tool("No unofficial or imitation badge artwork will be used.") {})
-            panel.addView(tool("An inserted image cannot verify an account or grant platform status.") {})
-            panel.addView(tool("Badge insertion stays disabled until the exact asset and reuse permission are cleared.") {})
+            panel.addView(tool("These are decorative stickers only — no platform connection or account verification.") {})
+            panel.addView(tool("Each sticker will preserve the badge design and proportions shown by its platform.") {})
+            panel.addView(tool("Sticker insertion will be enabled when the artwork files are packaged.") {})
         } else if (symbols) {
             // Full symbol page: compact rows keep the complete layout usable on small phones.
             addCompactRow(panel, listOf("₦","$","€","£","¥","₹","₵","₩","₽","₺"))
