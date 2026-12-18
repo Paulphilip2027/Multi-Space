@@ -417,7 +417,7 @@ class SmartKeyboardService : InputMethodService() {
         text = label
         textSize = 13f
         gravity = Gravity.CENTER
-        setTextColor(Color.rgb(210, 225, 245))
+        setTextColor(palette().text)
         setPadding(dp(7), dp(7), dp(7), dp(7))
         setOnClickListener { action() }
     }
@@ -467,7 +467,7 @@ class SmartKeyboardService : InputMethodService() {
                 text = candidate
                 textSize = 14f
                 gravity = Gravity.CENTER
-                setTextColor(Color.WHITE)
+                setTextColor(palette().text)
                 setPadding(dp(10), dp(7), dp(10), dp(7))
                 setOnClickListener { chooseSuggestion(candidate) }
             }
