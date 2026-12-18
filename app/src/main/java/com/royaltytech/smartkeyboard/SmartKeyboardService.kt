@@ -232,14 +232,24 @@ class SmartKeyboardService : InputMethodService() {
 
     private fun handleShiftTap() {
         val now = android.os.SystemClock.uptimeMillis()
-        if (now - lastShiftTapAt in 1..350) {
-            capsLocked = !capsLocked
-            caps = capsLocked
-            lastShiftTapAt = 0L
-        } else {
-            caps = !caps
-            capsLocked = false
-            lastShiftTapAt = now
+        when {
+            // One tap while locked turns Caps Lock fully off.
+            capsLocked -> {
+                capsLocked = false
+                caps = false
+                lastShiftTapAt = 0L
+            }
+            // Two quick taps enable Caps Lock.
+            lastShiftTapAt != 0L && now - lastShiftTapAt in 1..350 -> {
+                capsLocked = true
+                caps = true
+                lastShiftTapAt = 0L
+            }
+            // A single tap toggles one-shot uppercase.
+            else -> {
+                caps = !caps
+                lastShiftTapAt = now
+            }
         }
         root?.let { refreshKeyboard(it) }
     }
