@@ -172,23 +172,23 @@ class SmartKeyboardService : InputMethodService() {
             // Only real, individually named platform variants are listed.
             // Artwork remains unavailable until a first-party asset is packaged.
             val platforms = listOf(
-                BadgePlatform("X — Blue Check", Color.rgb(29, 155, 240)),
-                BadgePlatform("X — Gold Check", Color.rgb(231, 185, 72)),
-                BadgePlatform("X — Grey Check", Color.rgb(130, 142, 156)),
-                BadgePlatform("Facebook — Facebook Verified", Color.rgb(24, 119, 242)),
-                BadgePlatform("Facebook — Meta Verified", Color.rgb(24, 119, 242)),
-                BadgePlatform("Instagram — Meta Verified", Color.rgb(193, 53, 132)),
-                BadgePlatform("TikTok — Verified", Color.rgb(0, 0, 0)),
-                BadgePlatform("YouTube — Verified Channel", Color.rgb(255, 0, 0)),
-                BadgePlatform("WhatsApp — Meta Verified Business", Color.rgb(37, 211, 102)),
-                BadgePlatform("Snapchat — Snap Star", Color.rgb(255, 252, 0)),
-                BadgePlatform("LinkedIn — Verified", Color.rgb(10, 102, 194)),
-                BadgePlatform("Roblox — Verified Badge", Color.rgb(0, 0, 0)),
-                BadgePlatform("Discord — Verified Game Server", Color.rgb(88, 101, 242)),
-                BadgePlatform("Pinterest — Verified Merchant", Color.rgb(189, 8, 28)),
-                BadgePlatform("Telegram — Verified Channel / Group / Bot", Color.rgb(38, 165, 228)),
-                BadgePlatform("Twitch — Verified", Color.rgb(145, 70, 255)),
-                BadgePlatform("Kick — Verified", Color.rgb(83, 252, 24))
+                BadgePlatform("X — Blue Check", Color.rgb(29, 155, 240), "x_blue.png"),
+                BadgePlatform("X — Gold Check", Color.rgb(231, 185, 72), "x_gold.png"),
+                BadgePlatform("X — Grey Check", Color.rgb(130, 142, 156), "x_grey.png"),
+                BadgePlatform("Facebook — Facebook Verified", Color.rgb(24, 119, 242), "facebook_verified.png"),
+                BadgePlatform("Facebook — Meta Verified", Color.rgb(24, 119, 242), "facebook_meta_verified.png"),
+                BadgePlatform("Instagram — Meta Verified", Color.rgb(193, 53, 132), "instagram_meta_verified.png"),
+                BadgePlatform("TikTok — Verified", Color.rgb(0, 0, 0), "tiktok_verified.png"),
+                BadgePlatform("YouTube — Verified Channel", Color.rgb(255, 0, 0), "youtube_verified.png"),
+                BadgePlatform("WhatsApp — Meta Verified Business", Color.rgb(37, 211, 102), "whatsapp_meta_verified_business.png"),
+                BadgePlatform("Snapchat — Snap Star", Color.rgb(255, 252, 0), "snapchat_snap_star.png"),
+                BadgePlatform("LinkedIn — Verified", Color.rgb(10, 102, 194), "linkedin_verified.png"),
+                BadgePlatform("Roblox — Verified Badge", Color.rgb(0, 0, 0), "roblox_verified.png"),
+                BadgePlatform("Discord — Verified Game Server", Color.rgb(88, 101, 242), "discord_verified_server.png"),
+                BadgePlatform("Pinterest — Verified Merchant", Color.rgb(189, 8, 28), "pinterest_verified_merchant.png"),
+                BadgePlatform("Telegram — Verified Channel / Group / Bot", Color.rgb(38, 165, 228), "telegram_verified.png"),
+                BadgePlatform("Twitch — Verified", Color.rgb(145, 70, 255), "twitch_verified.png"),
+                BadgePlatform("Kick — Verified", Color.rgb(83, 252, 24), "kick_verified.png")
             )
             val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             platforms.indices.chunked(2).forEach { indices ->
@@ -225,7 +225,9 @@ class SmartKeyboardService : InputMethodService() {
             panel.addView(grid)
             panel.addView(tool("These are decorative stickers only — no platform connection or account verification.") {})
             panel.addView(tool("Each sticker will preserve the badge design and proportions shown by its platform.") {})
-            panel.addView(tool("Sticker insertion will be enabled when the artwork files are packaged.") {})
+            panel.addView(tool("Insert selected sticker") {
+                insertBadgeSticker(platforms[selectedBadge.coerceIn(platforms.indices)].assetFileName)
+            })
         } else if (symbols) {
             // Full symbol page: compact rows keep the complete layout usable on small phones.
             addCompactRow(panel, listOf("₦","$","€","£","¥","₹","₵","₩","₽","₺"))
@@ -326,7 +328,7 @@ class SmartKeyboardService : InputMethodService() {
         panel.addView(row)
     }
 
-    private data class BadgePlatform(val name: String, val accent: Int)
+    private data class BadgePlatform(val name: String, val accent: Int, val assetFileName: String)
 
     private fun key(label: String, action: () -> Unit): Button = Button(this).apply {
         text = label
@@ -421,6 +423,44 @@ class SmartKeyboardService : InputMethodService() {
         setTextColor(palette().text)
         setPadding(dp(7), dp(7), dp(7), dp(7))
         setOnClickListener { action() }
+    }
+
+    private fun insertBadgeSticker(assetFileName: String) {
+        if (android.os.Build.VERSION.SDK_INT < 25) {
+            Toast.makeText(this, "Image stickers require Android 7.1 or later.", Toast.LENGTH_LONG).show()
+            return
+        }
+        val editor = currentInputEditorInfo
+        val acceptsPng = editor?.contentMimeTypes?.any {
+            ClipDescription.compareMimeTypes(it, "image/png")
+        } == true
+        if (!acceptsPng) {
+            Toast.makeText(this, "This app's current text field does not accept image stickers.", Toast.LENGTH_LONG).show()
+            return
+        }
+        try {
+            require(assetFileName.matches(Regex("[a-z0-9_]+\\.png"))) { "Invalid sticker filename" }
+            val directory = File(cacheDir, "badges").apply { mkdirs() }
+            val target = File(directory, assetFileName)
+            assets.open("badges/$assetFileName").use { input ->
+                FileOutputStream(target).use { output -> input.copyTo(output) }
+            }
+            val uri = Uri.parse("content://$packageName.badges/$assetFileName")
+            val description = ClipDescription("Royalty Smart Keyboard decorative sticker", arrayOf("image/png"))
+            val content = InputContentInfo(uri, description, null)
+            val committed = currentInputConnection?.commitContent(
+                content,
+                InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,
+                null
+            ) == true
+            if (!committed) {
+                Toast.makeText(this, "The receiving app declined this image sticker.", Toast.LENGTH_LONG).show()
+            }
+        } catch (_: java.io.FileNotFoundException) {
+            Toast.makeText(this, "This sticker's original artwork has not been packaged yet.", Toast.LENGTH_LONG).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, "Could not insert this sticker in the current app.", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun insert(value: String) {
