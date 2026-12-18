@@ -18,6 +18,7 @@ A native Android keyboard (input method editor) by **Royalty Tech Limited**.
 - Backspace, forward delete and session-only undo for text deleted through this keyboard.
 - Voice typing through the Android speech-recognition service when available and microphone permission is granted.
 - On-device appearance preferences: Midnight, Ocean Blue, Forest Green and Clean Light.
+- Optional key vibration feedback, disabled by default and controlled in settings.
 - A named platform-verification catalogue. The catalogue is not yet populated with authentic official badge artwork; badge insertion is intentionally unavailable until assets are verified and packaged.
 
 ## Privacy and limitations
