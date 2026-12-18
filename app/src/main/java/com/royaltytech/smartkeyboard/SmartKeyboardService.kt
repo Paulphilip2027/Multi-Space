@@ -455,7 +455,7 @@ class SmartKeyboardService : InputMethodService() {
         }
         val editor = currentInputEditorInfo
         val acceptsPng = editor?.contentMimeTypes?.any {
-            ClipDescription.compareMimeTypes(it, "image/png")
+            ClipDescription.compareMimeTypes("image/png", it)
         } == true
         if (!acceptsPng) {
             Toast.makeText(this, "This app's current text field does not accept image stickers.", Toast.LENGTH_LONG).show()
