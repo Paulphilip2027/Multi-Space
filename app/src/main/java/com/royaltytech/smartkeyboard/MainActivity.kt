@@ -92,7 +92,11 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(0, dp(30), 0, 0)
         })
-        setContentView(root)
+        // Allow setup instructions and actions to remain reachable on compact displays.
+        setContentView(android.widget.ScrollView(this).apply {
+            isFillViewport = true
+            addView(root)
+        })
         updateStatus()
     }
 
